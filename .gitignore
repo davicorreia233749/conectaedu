@@ -47,3 +47,7 @@ compose.yaml.bak
 .DS_Store
 Thumbs.db
 *.log
+
+# Backups do banco de dados (não publicar)
+banco/backup-atualizado.sql
+banco/backup-corrigido.sql
