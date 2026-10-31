@@ -1,0 +1,728 @@
+
+/* =========================================
+   CONECTAEDU — PAINEL DO ALUNO
+   ========================================= */
+
+.painel-aluno {
+  --painel-azul: #2563eb;
+  --painel-azul-escuro: #1e40af;
+  --painel-texto: #172b4d;
+  --painel-texto-secundario: #64748b;
+  --painel-fundo: #f8fafc;
+  --painel-borda: #e2e8f0;
+
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 100vh;
+  padding: 40px clamp(20px, 5vw, 72px) 64px;
+  background: var(--painel-fundo);
+  color: var(--painel-texto);
+  font-family: inherit;
+}
+
+.painel-aluno *,
+.painel-aluno *::before,
+.painel-aluno *::after {
+  box-sizing: border-box;
+}
+
+/* Cabeçalho azul */
+
+.painel-aluno .painel-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  max-width: 1200px;
+  margin: 0 auto 40px;
+  padding: 32px;
+  border: none;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #1d4ed8, #2563eb);
+  color: #fff;
+}
+
+.painel-cabecalho-conteudo {
+  min-width: 0;
+}
+
+.painel-aluno .painel-saudacao {
+  margin: 0 0 10px;
+  color: #dbeafe;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.painel-aluno .painel-cabecalho h1 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(26px, 4vw, 36px);
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+}
+
+.painel-aluno .painel-descricao {
+  margin: 12px 0 0;
+  color: #e0eaff;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* Botão de sair */
+
+.painel-aluno .botao-sair {
+  flex-shrink: 0;
+  padding: 11px 16px;
+  border: 1px solid rgb(255 255 255 / 40%);
+  border-radius: 10px;
+  background: rgb(255 255 255 / 12%);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.painel-aluno .botao-sair:hover {
+  background: rgb(255 255 255 / 24%);
+}
+
+/* Seções */
+
+.painel-aluno .secao-disciplinas {
+  max-width: 1200px;
+  margin: 0 auto 36px;
+}
+
+.painel-aluno .titulo-secao {
+  margin: 0 0 22px;
+  color: var(--painel-texto);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Resumo */
+
+.painel-aluno .resumo-disciplinas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin-bottom: 40px;
+}
+
+.painel-aluno .cartao-resumo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--painel-borda);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(15 23 42 / 3%);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.painel-aluno .cartao-resumo:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgb(15 23 42 / 7%);
+}
+
+.painel-aluno .resumo-numero {
+  color: var(--painel-azul);
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.painel-aluno .resumo-texto {
+  color: var(--painel-texto-secundario);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Lista de disciplinas */
+
+.painel-aluno .lista-disciplinas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+/* Cartões */
+
+.painel-aluno .cartao-disciplina {
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--painel-borda);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(15 23 42 / 3%);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.painel-aluno .cartao-disciplina:hover {
+  border-color: #bfdbfe;
+  box-shadow: 0 8px 20px rgb(15 23 42 / 6%);
+}
+
+.painel-aluno .cartao-disciplina-conteudo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.painel-aluno .cartao-disciplina h2,
+.painel-aluno .cartao-disciplina h3 {
+  margin: 0;
+  color: var(--painel-texto);
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+.painel-aluno .cartao-disciplina p {
+  margin: 0;
+  color: var(--painel-texto-secundario);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* Botão principal */
+
+.painel-aluno .botao-principal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 11px 17px;
+  border: 1px solid var(--painel-azul);
+  border-radius: 10px;
+  background: var(--painel-azul);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.painel-aluno .botao-principal:hover:not(:disabled) {
+  border-color: var(--painel-azul-escuro);
+  background: var(--painel-azul-escuro);
+}
+
+.painel-aluno .botao-principal:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Mensagens de estado */
+
+.painel-aluno .mensagem-erro {
+  margin: 16px 0;
+  padding: 13px 15px;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.painel-aluno .mensagem-sucesso {
+  margin: 16px 0;
+  padding: 13px 15px;
+  border: 1px solid #bbf7d0;
+  border-radius: 10px;
+  background: #f0fdf4;
+  color: #166534;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.painel-aluno .mensagem-vazia {
+  color: var(--painel-texto-secundario);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* Responsividade */
+
+@media (max-width: 800px) {
+  .painel-aluno {
+    padding: 28px 20px 48px;
+  }
+
+  .painel-aluno .resumo-disciplinas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .painel-aluno .lista-disciplinas {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .painel-aluno {
+    padding: 20px 14px 36px;
+  }
+
+  .painel-aluno .painel-cabecalho {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 22px;
+    margin-bottom: 28px;
+    padding: 24px;
+  }
+
+  .painel-aluno .resumo-disciplinas {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin-bottom: 32px;
+  }
+
+  .painel-aluno .cartao-resumo,
+  .painel-aluno .cartao-disciplina {
+    padding: 20px;
+  }
+
+  .painel-aluno .titulo-secao {
+    font-size: 20px;
+  }
+
+  .painel-aluno .botao-sair {
+    align-self: flex-start;
+  }
+}
+
+/* TESTE E CORREÇÃO DO CABEÇALHO AZUL */
+
+main.painel-aluno > header.painel-cabecalho {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto 40px;
+  padding: 32px !important;
+  border: none !important;
+  border-radius: 18px !important;
+  background: linear-gradient(135deg, #1d4ed8, #2563eb) !important;
+  color: #ffffff !important;
+}
+
+main.painel-aluno > header.painel-cabecalho .painel-saudacao {
+  color: #dbeafe !important;
+}
+
+main.painel-aluno > header.painel-cabecalho h1 {
+  margin: 0;
+  color: #ffffff !important;
+  font-size: clamp(26px, 4vw, 36px);
+}
+
+main.painel-aluno > header.painel-cabecalho .painel-descricao {
+  color: #e0eaff !important;
+}
+
+main.painel-aluno > header.painel-cabecalho .botao-sair {
+  flex-shrink: 0;
+  padding: 11px 16px;
+  border: 1px solid rgb(255 255 255 / 40%);
+  border-radius: 10px;
+  background: rgb(255 255 255 / 12%) !important;
+  color: #ffffff !important;
+}
+
+@media (max-width: 560px) {
+  main.painel-aluno > header.painel-cabecalho {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 22px;
+    padding: 24px !important;
+  }
+}
+
+/* Ações do cabeçalho */
+.painel-acoes {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Botão circular do perfil */
+.botao-perfil {
+  width: 46px;
+  height: 46px;
+  min-width: 46px;
+  border-radius: 50%;
+  border: 2px solid white;
+  background-color: #dbeafe;
+  color: #1e40af;
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+  overflow: hidden;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.botao-perfil:hover {
+  transform: scale(1.06);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25);
+}
+
+.botao-perfil img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+/* =========================================
+   NOTIFICAÇÕES — CONECTAEDU
+   Adição ao CSS existente
+   ========================================= */
+
+.painel-acoes {
+  position: relative;
+}
+
+/* Área do botão e da janela */
+.area-notificacoes {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+/* Botão do sino */
+.botao-notificacoes {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  min-width: 46px;
+  padding: 10px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 12%);
+  color: white;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.botao-notificacoes:hover {
+  background: rgb(255 255 255 / 25%);
+  transform: scale(1.06);
+}
+
+.icone-sino {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Contador */
+.contador-notificacoes {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border: 2px solid #2563eb;
+  border-radius: 20px;
+  background: #ef4444;
+  color: white;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+/* Janela flutuante à direita */
+.painel-notificacoes {
+  position: absolute;
+  z-index: 1000;
+  top: calc(100% + 14px);
+  right: 0;
+  width: 360px;
+  max-width: calc(100vw - 28px);
+  max-height: 440px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  border-radius: 15px;
+  background: #fff;
+  color: #172b4d;
+  box-shadow: 0 12px 35px rgb(15 23 42 / 18%);
+  animation: aparecer-notificacoes 0.18s ease-out;
+}
+
+@keyframes aparecer-notificacoes {
+  from {
+    opacity: 0;
+    transform: translateY(-7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Cabeçalho */
+.cabecalho-notificacoes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 17px 18px;
+  border-bottom: 1px solid #e2e8f0;
+  background: white;
+}
+
+.cabecalho-notificacoes h2 {
+  margin: 0;
+  color: #172b4d;
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.cabecalho-notificacoes p {
+  margin: 4px 0 0;
+  color: #64748b;
+  font-size: 12px;
+}
+
+/* Atualizar */
+.botao-atualizar-notificacoes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  background: white;
+  color: #475569;
+  cursor: pointer;
+}
+
+.botao-atualizar-notificacoes:hover:not(:disabled) {
+  background: #f1f5f9;
+}
+
+.botao-atualizar-notificacoes:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.botao-atualizar-notificacoes svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Lista */
+.lista-notificacoes {
+  max-height: 340px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Item */
+.item-notificacao {
+  display: flex;
+  gap: 10px;
+  padding: 15px 17px;
+  border-bottom: 1px solid #f1f5f9;
+  background: white;
+  transition: background 0.2s ease;
+}
+
+.item-notificacao:hover {
+  background: #f8fafc;
+}
+
+.item-notificacao.notificacao-nao-lida {
+  background: #eff6ff;
+}
+
+.item-notificacao.notificacao-nao-lida:hover {
+  background: #e8f1ff;
+}
+
+/* Indicador */
+.indicador-notificacao {
+  width: 8px;
+  min-width: 8px;
+  padding-top: 6px;
+}
+
+.indicador-notificacao span {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2563eb;
+}
+
+/* Conteúdo */
+.conteudo-notificacao {
+  flex: 1;
+  min-width: 0;
+}
+
+.titulo-notificacao {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.titulo-notificacao h3 {
+  margin: 0;
+  color: #172b4d;
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.tipo-notificacao {
+  flex-shrink: 0;
+  max-width: 100px;
+  padding: 3px 7px;
+  border-radius: 20px;
+  background: #e2e8f0;
+  color: #475569;
+  font-size: 9px;
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.conteudo-notificacao > p {
+  margin: 5px 0 9px;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* Rodapé */
+.rodape-notificacao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rodape-notificacao time {
+  color: #94a3b8;
+  font-size: 10px;
+}
+
+.rodape-notificacao button {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #2563eb;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rodape-notificacao button:hover {
+  color: #1e40af;
+  text-decoration: underline;
+}
+
+/* Estados */
+.estado-notificacoes {
+  padding: 25px 15px;
+  color: #64748b;
+  font-size: 13px;
+  text-align: center;
+}
+
+.estado-vazio-notificacoes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 30px 18px;
+  color: #64748b;
+  text-align: center;
+}
+
+.estado-vazio-notificacoes svg {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: #94a3b8;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.estado-vazio-notificacoes p {
+  margin: 0;
+  font-size: 12px;
+}
+
+.erro-notificacoes {
+  margin: 0;
+  padding: 10px 15px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.atualizando-notificacoes {
+  margin: 0;
+  padding: 8px;
+  border-top: 1px solid #e2e8f0;
+  color: #64748b;
+  font-size: 11px;
+  text-align: center;
+}
+
+/* Responsividade exclusiva das notificações */
+@media (max-width: 560px) {
+  .painel-notificacoes {
+    right: 0;
+    width: min(360px, calc(100vw - 28px));
+    max-height: 400px;
+  }
+}

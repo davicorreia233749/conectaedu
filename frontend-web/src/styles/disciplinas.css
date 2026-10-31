@@ -1,0 +1,375 @@
+
+/* =========================================
+   CONECTAEDU — TELA DE DISCIPLINAS
+========================================= */
+
+.painel-aluno {
+  --disciplina-azul: #2457d6;
+  --disciplina-azul-escuro: #173b82;
+  --disciplina-texto: #172b4d;
+  --disciplina-secundario: #66758b;
+  --disciplina-borda: #e2e8f0;
+
+  width: min(1120px, calc(100% - 40px));
+  margin: 32px auto 56px;
+  color: var(--disciplina-texto);
+  font-family: inherit;
+  line-height: 1.6;
+}
+
+.painel-aluno *,
+.painel-aluno *::before,
+.painel-aluno *::after {
+  box-sizing: border-box;
+}
+
+/* Cabeçalho */
+
+.painel-cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 22px;
+  margin-bottom: 26px;
+  padding: 32px;
+  border-radius: 20px;
+  background: linear-gradient(
+    120deg,
+    #173b82,
+    #2457d6 70%,
+    #4778ed
+  );
+  color: white;
+  box-shadow: 0 12px 30px rgba(36, 87, 214, 0.15);
+}
+
+.painel-cabecalho-conteudo {
+  flex: 1;
+  min-width: 0;
+}
+
+.painel-cabecalho .painel-saudacao {
+  margin: 0 0 6px;
+  color: #dbeafe;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.painel-cabecalho h1 {
+  margin: 0 0 8px;
+  color: white;
+  font-size: clamp(26px, 4vw, 34px);
+  line-height: 1.25;
+}
+
+.painel-cabecalho .painel-descricao {
+  margin: 0;
+  color: #e5edff;
+  font-size: 14px;
+}
+
+.botao-sair {
+  min-height: 44px;
+  padding: 10px 17px;
+  border: 1px solid white;
+  border-radius: 9px;
+  background: white;
+  color: #173b82;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.botao-sair:hover {
+  background: #eaf0ff;
+}
+
+/* Seções */
+
+.secao-disciplinas {
+  margin-bottom: 24px;
+  padding: 28px;
+  border: 1px solid var(--disciplina-borda);
+  border-radius: 17px;
+  background: white;
+  box-shadow: 0 5px 18px rgba(23, 43, 77, 0.035);
+}
+
+.titulo-secao {
+  margin-bottom: 22px;
+}
+
+.titulo-secao h2 {
+  margin: 0 0 7px;
+  color: var(--disciplina-texto);
+  font-size: 21px;
+  line-height: 1.35;
+}
+
+.titulo-secao p {
+  margin: 0;
+  color: var(--disciplina-secundario);
+  font-size: 14px;
+}
+
+/* Formulário */
+
+.formulario-disciplina {
+  display: grid;
+  gap: 19px;
+}
+
+.campo-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.campo-formulario label {
+  color: #334155;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.campo-formulario input,
+.campo-formulario select,
+.campo-formulario textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid #d5deeb;
+  border-radius: 10px;
+  background: white;
+  color: var(--disciplina-texto);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.campo-formulario input,
+.campo-formulario select {
+  min-height: 47px;
+}
+
+.campo-formulario textarea {
+  min-height: 115px;
+  resize: vertical;
+}
+
+.campo-formulario input:focus,
+.campo-formulario select:focus,
+.campo-formulario textarea:focus {
+  outline: none;
+  border-color: var(--disciplina-azul);
+  box-shadow: 0 0 0 3px rgba(36, 87, 214, 0.12);
+}
+
+.campo-formulario input::placeholder,
+.campo-formulario textarea::placeholder {
+  color: #94a3b8;
+}
+
+.campo-formulario input:disabled,
+.campo-formulario select:disabled,
+.campo-formulario textarea:disabled {
+  background: #f1f5f9;
+  cursor: not-allowed;
+}
+
+/* Botão principal */
+
+.botao-principal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 11px 18px;
+  border: 1px solid var(--disciplina-azul);
+  border-radius: 9px;
+  background: var(--disciplina-azul);
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.botao-principal:hover:not(:disabled) {
+  border-color: var(--disciplina-azul-escuro);
+  background: var(--disciplina-azul-escuro);
+  transform: translateY(-1px);
+}
+
+.botao-principal:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Mensagens */
+
+.mensagem-erro,
+.mensagem-sucesso {
+  margin: 0;
+  padding: 12px 15px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.mensagem-erro {
+  border-color: #fecdca;
+  background: #fef3f2;
+  color: #b42318;
+}
+
+.mensagem-sucesso {
+  border-color: #abefc6;
+  background: #ecfdf3;
+  color: #067647;
+}
+
+/* Lista de disciplinas */
+
+.lista-disciplinas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px;
+}
+
+.cartao-disciplina {
+  min-width: 0;
+  padding: 21px;
+  border: 1px solid var(--disciplina-borda);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(23, 43, 77, 0.035);
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.cartao-disciplina:hover {
+  transform: translateY(-2px);
+  border-color: #bfd0f5;
+}
+
+.cartao-disciplina-conteudo h3 {
+  margin: 0 0 12px;
+  color: var(--disciplina-texto);
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+
+.cartao-disciplina-conteudo p {
+  margin: 0 0 10px;
+  color: var(--disciplina-secundario);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.cartao-disciplina-conteudo .botao-principal {
+  width: 100%;
+  margin-top: 10px;
+}
+
+/* Estado vazio e carregamento */
+
+.mensagem-vazia {
+  padding: 24px 18px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+  background: #f8fafc;
+  color: var(--disciplina-secundario);
+  font-size: 14px;
+  text-align: center;
+}
+
+/* Foco acessível */
+
+.painel-aluno button:focus-visible,
+.painel-aluno input:focus-visible,
+.painel-aluno select:focus-visible,
+.painel-aluno textarea:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 3px;
+}
+
+/* Responsividade */
+
+@media (max-width: 760px) {
+  .painel-aluno {
+    width: calc(100% - 28px);
+    margin: 18px auto 36px;
+  }
+
+  .painel-cabecalho {
+    padding: 24px 20px;
+    border-radius: 15px;
+  }
+
+  .secao-disciplinas {
+    padding: 20px 16px;
+  }
+
+  .lista-disciplinas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .painel-cabecalho {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .botao-sair {
+    width: 100%;
+  }
+
+  .secao-disciplinas > .botao-principal,
+  .formulario-disciplina > .botao-principal {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .painel-aluno *,
+  .painel-aluno *::before,
+  .painel-aluno *::after {
+    transition: none !important;
+  }
+}
+
+.acoes-disciplina {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.acoes-disciplina button {
+    flex: 1;
+    min-width: 140px;
+}
+
+.cartao-disciplina .formulario-disciplina {
+    margin-top: 18px;
+}
+
+.cartao-disciplina .formulario-disciplina button {
+    margin-top: 10px;
+}
+
+@media (max-width: 600px) {
+    .acoes-disciplina {
+        flex-direction: column;
+    }
+
+    .acoes-disciplina button {
+        width: 100%;
+    }
+}

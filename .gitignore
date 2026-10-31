@@ -1,0 +1,49 @@
+
+# Arquivos de ajuda
+HELP.md
+
+# Java / Maven
+target/
+.classpath
+.project
+.settings/
+.springBeans
+.sts4-cache
+.apt_generated
+.factorypath
+.mvn/wrapper/maven-wrapper.jar
+*.class
+
+# Gradle
+build/
+.gradle/
+.nb-gradle/
+nbproject/private/
+
+# Android Studio / IntelliJ
+.idea/
+*.iws
+*.iml
+*.ipr
+local.properties
+
+# Spring / IDE
+.vscode/
+
+# Frontend Web
+node_modules/
+dist/
+.vite/
+
+# Arquivos de ambiente e senhas
+.env
+.env.*
+!.env.example
+
+# Docker e backups
+compose.yaml.bak
+
+# Arquivos de sistema
+.DS_Store
+Thumbs.db
+*.log

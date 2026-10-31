@@ -1,0 +1,357 @@
+
+/* ========================================
+   CONECTAEDU — AUTENTICAÇÃO
+   ======================================== */
+
+.auth-layout {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  background: #ffffff;
+  color: #202b3c;
+  font-family: inherit;
+}
+
+/* Painel lateral */
+
+.auth-lateral {
+  min-height: 100vh;
+  padding: 40px clamp(28px, 5vw, 76px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: #315cce;
+  color: #ffffff;
+}
+
+.auth-lateral .marca {
+  color: #ffffff;
+  font-size: 1.8rem;
+  font-weight: 800;
+  letter-spacing: -1px;
+  text-decoration: none;
+}
+
+.auth-lateral .marca span {
+  color: #cdd9ff;
+}
+
+.lateral-conteudo {
+  max-width: 520px;
+  margin: 60px 0;
+}
+
+.sobrelinha {
+  display: inline-block;
+  margin-bottom: 20px;
+  color: #dbe4ff;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.lateral-conteudo h1 {
+  margin: 0 0 22px;
+  color: #ffffff;
+  font-size: clamp(2rem, 3.3vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -1px;
+}
+
+.lateral-conteudo p {
+  margin: 0;
+  color: #e5ebff;
+  font-size: 1.05rem;
+  line-height: 1.8;
+}
+
+.lateral-rodape {
+  color: #dbe4ff;
+  font-size: 0.85rem;
+}
+
+/* Área do formulário */
+
+.auth-principal {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px clamp(24px, 6vw, 90px);
+  background: #ffffff;
+}
+
+.auth-mobile-marca {
+  display: none;
+}
+
+.formulario-container {
+  width: 100%;
+  max-width: 440px;
+}
+
+.formulario-container .form-etiqueta {
+  display: block;
+  margin-bottom: 12px;
+  color: #315cce;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.formulario-container h2 {
+  margin: 0 0 12px;
+  color: #202b3c;
+  font-size: clamp(1.8rem, 3vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.7px;
+}
+
+.form-descricao {
+  margin: 0 0 30px;
+  color: #667085;
+  font-size: 0.96rem;
+  line-height: 1.7;
+}
+
+/* Campos */
+
+.formulario-container form {
+  display: flex;
+  flex-direction: column;
+  gap: 19px;
+}
+
+.formulario-container form label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #344054;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.formulario-container input {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 13px 14px;
+  border: 1px solid #d5dce7;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #202b3c;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 400;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.formulario-container input::placeholder {
+  color: #98a2b3;
+}
+
+.formulario-container input:focus {
+  border-color: #315cce;
+  box-shadow: 0 0 0 3px rgb(49 92 206 / 12%);
+}
+
+/* BOTÃO PRINCIPAL: Entrar / Criar conta */
+
+.formulario-container form button.botao-principal {
+  box-sizing: border-box;
+  display: block !important;
+  width: 100% !important;
+  min-height: 48px;
+  margin: 8px 0 0;
+  padding: 13px 18px;
+
+  appearance: none;
+  -webkit-appearance: none;
+
+  border: 1px solid #315cce;
+  border-radius: 10px;
+
+  background: #315cce;
+  background-color: #315cce;
+  color: #ffffff;
+
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+
+  opacity: 1;
+  visibility: visible;
+  cursor: pointer;
+  box-shadow: none;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.formulario-container form button.botao-principal:hover:not(:disabled) {
+  background: #2449ae;
+  background-color: #2449ae;
+  border-color: #2449ae;
+  color: #ffffff;
+}
+
+.formulario-container form button.botao-principal:disabled {
+  display: block !important;
+  background: #315cce;
+  background-color: #315cce;
+  border-color: #315cce;
+  color: #ffffff;
+  opacity: 0.75;
+  visibility: visible;
+  cursor: wait;
+}
+
+/* Mensagens */
+
+.formulario-container .mensagem-form {
+  display: block;
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border: 1px solid #f1c7c7;
+  border-radius: 10px;
+  background: #fff4f4;
+  color: #a12c2c;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* Alternativa entre login e cadastro */
+
+.formulario-container .alternativa {
+  margin: 24px 0 0;
+  color: #667085;
+  font-size: 0.9rem;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.formulario-container .link-texto {
+  display: inline;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #315cce;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.formulario-container .link-texto:hover:not(:disabled) {
+  color: #2449ae;
+  text-decoration: underline;
+}
+
+.formulario-container .link-texto:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Foco acessível */
+
+.auth-layout button:focus-visible,
+.auth-layout a:focus-visible,
+.auth-layout input:focus-visible {
+  outline: 3px solid rgb(49 92 206 / 35%);
+  outline-offset: 3px;
+}
+
+/* Telas menores */
+
+@media (max-width: 850px) {
+  .auth-layout {
+    grid-template-columns: 0.8fr 1.2fr;
+  }
+
+  .auth-lateral {
+    padding: 32px 28px;
+  }
+
+  .auth-principal {
+    padding: 36px 28px;
+  }
+
+  .lateral-conteudo h1 {
+    font-size: 2rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .auth-layout {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .auth-lateral {
+    display: none;
+  }
+
+  .auth-principal {
+    flex: 1;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 32px 22px;
+  }
+
+  .auth-mobile-marca {
+    display: block;
+    margin-bottom: 42px;
+  }
+
+  .auth-mobile-marca .marca {
+    color: #202b3c;
+    font-size: 1.7rem;
+    font-weight: 800;
+    letter-spacing: -1px;
+    text-decoration: none;
+  }
+
+  .auth-mobile-marca .marca span {
+    color: #315cce;
+  }
+
+  .formulario-container {
+    max-width: 440px;
+    margin: 0 auto;
+  }
+
+  .form-descricao {
+    margin-bottom: 25px;
+  }
+}
+.auth-principal .botao-principal {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 8px;
+  padding: 13px 18px;
+  border: 0;
+  border-radius: 10px;
+  background: #315cce;
+  color: #fff;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.auth-principal .botao-principal:hover:not(:disabled) {
+  background: #2449ae;
+}
+
+.auth-principal .botao-principal:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}

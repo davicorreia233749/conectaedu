@@ -1,0 +1,287 @@
+
+/* ========================================
+   PERFIL DO USUÁRIO - CONECTAEDU
+======================================== */
+
+.perfil-container {
+    min-height: 100vh;
+    padding: 35px 20px;
+    background-color: #f8fafc;
+    color: #172b4d;
+    box-sizing: border-box;
+}
+
+/* CABEÇALHO */
+
+.perfil-header {
+    max-width: 900px;
+    margin: 0 auto 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.perfil-header h1 {
+    margin: 0;
+    color: #1e40af;
+    font-size: 28px;
+}
+
+.perfil-header-acoes {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.perfil-header button {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background-color 0.2s ease;
+}
+
+.perfil-header button:first-child {
+    background-color: #dbeafe;
+    color: #1e40af;
+}
+
+.perfil-header button:first-child:hover {
+    background-color: #bfdbfe;
+}
+
+.perfil-header button:last-child {
+    background-color: #fee2e2;
+    color: #b91c1c;
+}
+
+.perfil-header button:last-child:hover {
+    background-color: #fecaca;
+}
+
+/* CONTEÚDO PRINCIPAL */
+
+.perfil-conteudo {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 35px;
+    background-color: #ffffff;
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+}
+
+.perfil-conteudo h2 {
+    margin: 0 0 25px;
+    color: #1e40af;
+    font-size: 22px;
+}
+
+/* IDENTIFICAÇÃO DO USUÁRIO */
+
+.perfil-identificacao {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding-bottom: 28px;
+    margin-bottom: 28px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.perfil-avatar {
+    width: 100px;
+    height: 100px;
+    min-width: 100px;
+    border-radius: 50%;
+    background-color: #dbeafe;
+    color: #1e40af;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    font-size: 38px;
+    font-weight: 700;
+}
+
+.perfil-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.perfil-identificacao h2 {
+    margin: 0 0 7px;
+    color: #172b4d;
+    font-size: 23px;
+}
+
+.perfil-identificacao p {
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+/* FORMULÁRIO */
+
+.perfil-formulario {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.perfil-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.perfil-campo label {
+    color: #334155;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.perfil-campo input,
+.perfil-campo textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #172b4d;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.perfil-campo input:focus,
+.perfil-campo textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.perfil-campo textarea {
+    min-height: 120px;
+    resize: vertical;
+    line-height: 1.5;
+}
+
+.perfil-campo input::placeholder,
+.perfil-campo textarea::placeholder {
+    color: #94a3b8;
+}
+
+/* BOTÃO SALVAR ALTERAÇÕES */
+
+.botao-salvar-perfil {
+    width: 100%;
+    max-width: 220px;
+    min-height: 46px;
+    padding: 12px 24px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: none;
+    border-radius: 9px;
+
+    background: linear-gradient(135deg, #2563eb, #1e40af);
+    color: #ffffff;
+
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+
+    cursor: pointer;
+
+    box-shadow: 0 3px 8px rgba(37, 99, 235, 0.18);
+
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.botao-salvar-perfil:hover {
+    background: linear-gradient(135deg, #1d4ed8, #1e3a8a);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px rgba(37, 99, 235, 0.25);
+}
+
+.botao-salvar-perfil:active {
+    transform: translateY(0);
+}
+
+.botao-salvar-perfil:disabled {
+    background: #93c5fd;
+    box-shadow: none;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* MENSAGENS */
+
+.perfil-sucesso {
+    padding: 12px 15px;
+    border-radius: 8px;
+    background-color: #dcfce7;
+    color: #166534;
+    font-size: 14px;
+}
+
+.perfil-erro {
+    padding: 12px 15px;
+    border-radius: 8px;
+    background-color: #fee2e2;
+    color: #991b1b;
+    font-size: 14px;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 600px) {
+    .perfil-container {
+        padding: 20px 14px;
+    }
+
+    .perfil-header {
+        align-items: flex-start;
+    }
+
+    .perfil-header h1 {
+        font-size: 23px;
+    }
+
+    .perfil-conteudo {
+        padding: 22px 17px;
+    }
+
+    .perfil-identificacao {
+        align-items: flex-start;
+        gap: 15px;
+    }
+
+    .perfil-avatar {
+        width: 75px;
+        height: 75px;
+        min-width: 75px;
+        font-size: 30px;
+    }
+
+    .perfil-identificacao h2 {
+        font-size: 19px;
+    }
+
+    .botao-salvar-perfil {
+        max-width: none;
+        width: 100%;
+    }
+}
