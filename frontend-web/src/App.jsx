@@ -11,6 +11,8 @@ import Chat from "./pages/Chat.jsx";
 import Avaliacoes from "./pages/Avaliacoes.jsx";
 import Perfil from "./pages/Perfil.jsx";
 
+const API_URL = "https://conectaedu-4df5.onrender.com";
+
 // Recupera o usuário salvo no navegador.
 function carregarUsuarioSalvo() {
   try {
@@ -120,7 +122,7 @@ export default function App() {
 
     try {
       const resposta = await fetch(
-        cadastro ? "/api/usuarios" : "/api/usuarios/login",
+        `${API_URL}${cadastro ? "/api/usuarios" : "/api/usuarios/login"}`,
         {
           method: "POST",
           headers: {
@@ -200,7 +202,7 @@ export default function App() {
 
     try {
       const resposta = await fetch(
-        `/api/usuario-disciplinas/usuario/${usuario.id}`
+        `${API_URL}/api/usuario-disciplinas/usuario/${usuario.id}`
       );
 
       if (!resposta.ok) {
@@ -220,9 +222,7 @@ export default function App() {
           tipo: vinculo.tipo,
           nivel: vinculo.nivel,
           descricaoExperiencia: vinculo.descricaoExperiencia,
-
           idVinculo: vinculo.id,
-
           atendimentoAtivo: vinculo.atendimentoAtivo ?? true,
         }));
 
