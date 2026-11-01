@@ -25,15 +25,6 @@ export default function AuthMobile({
       <div className="auth-mobile-container">
 
         <header className="auth-mobile-header">
-          {onInicio && (
-            <button
-              type="button"
-              className="auth-mobile-voltar"
-              onClick={onInicio}
-            >
-              ← Voltar
-            </button>
-          )}
 
           <div className="auth-mobile-logo">
             <div className="auth-mobile-logo-icon">C</div>
