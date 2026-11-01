@@ -23,6 +23,7 @@ import PerfilMobile from "./pages-mobile/PerfilMobile.jsx";
 
 import { apiUrl } from "./services/api.js";
 
+// Recupera o usuário salvo no navegador.
 function carregarUsuarioSalvo() {
   try {
     const usuarioSalvo = localStorage.getItem("conectaedu_usuario");
@@ -44,6 +45,7 @@ function carregarUsuarioSalvo() {
   }
 }
 
+// Detecta se a aplicação está em uma tela mobile.
 function detectarMobile() {
   return window.matchMedia("(max-width: 800px)").matches;
 }
@@ -66,6 +68,7 @@ export default function App() {
   const [disciplinaInicial, setDisciplinaInicial] = useState(null);
   const [origemEstudantes, setOrigemEstudantes] = useState("inicio");
 
+  // Detecta automaticamente a largura da tela.
   const [mobile, setMobile] = useState(detectarMobile);
 
   useEffect(() => {
@@ -84,14 +87,7 @@ export default function App() {
     };
   }, []);
 
-  useEffect(() => {
-    console.log("ConectaEdu - interface selecionada:", {
-      mobile,
-      tela,
-      largura: window.innerWidth
-    });
-  }, [mobile, tela]);
-
+  // Mantém o usuário salvo enquanto estiver conectado.
   useEffect(() => {
     if (usuario?.id) {
       localStorage.setItem(
@@ -201,6 +197,7 @@ export default function App() {
       }
 
       setUsuario(dados);
+
       setDisciplinas([]);
       setErroDisciplinas("");
       setConexaoChatId(null);
@@ -289,31 +286,6 @@ export default function App() {
     setDisciplinaInicial(null);
     setTela("login");
   }
-
-  // DIAGNÓSTICO TEMPORÁRIO
-  return (
-    <div
-      style={{
-        minHeight: "100vh",
-        padding: "24px",
-        background: "#f7f9fc",
-        color: "#17345e",
-        fontFamily: "Arial, sans-serif"
-      }}
-    >
-      <h2>Diagnóstico ConectaEdu</h2>
-
-      <p>
-        Interface selecionada: <strong>{mobile ? "MOBILE" : "DESKTOP"}</strong>
-      </p>
-
-      <p>Largura da janela: {window.innerWidth}px</p>
-
-      <p>Breakpoint mobile (800px): {mobile ? "ATIVO" : "INATIVO"}</p>
-
-      <p>Tela atual: {tela}</p>
-    </div>
-  );
 
   // LOGIN
   if (tela === "login") {
