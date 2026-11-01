@@ -1,18 +1,18 @@
-
 import { useEffect, useRef, useState } from "react";
 import "../styles-mobile/painelMobile.css";
 
 export default function PainelAlunoMobile({
   usuario,
   disciplinas = [],
-  carregandoDisciplinas,
-  erroDisciplinas,
-  notificacoes,
-  carregandoNotificacoes,
-  erroNotificacoes,
-  carregarNotificacoes,
-  marcarComoLida,
-  formatarData,
+  carregandoDisciplinas = false,
+  erroDisciplinas = "",
+  notificacoes = [],
+  carregandoNotificacoes = false,
+  erroNotificacoes = "",
+  carregarNotificacoes = () => {},
+  marcarComoLida = () => {},
+  formatarData = (data) =>
+    data ? new Date(data).toLocaleString("pt-BR") : "",
   onAbrirPerfil,
   onAbrirDisciplinas,
   onAbrirEstudantes,
@@ -78,7 +78,9 @@ export default function PainelAlunoMobile({
   return (
     <main className="painel-mobile">
       <header className="pm-cabecalho">
-        <div className="pm-marca">conecta<span>edu</span></div>
+        <div className="pm-marca">
+          conecta<span>edu</span>
+        </div>
 
         <div className="pm-acoes-cabecalho">
           <div className="pm-area-notificacoes" ref={areaNotificacoesRef}>

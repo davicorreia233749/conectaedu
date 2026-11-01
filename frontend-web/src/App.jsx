@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState } from "react";
 
 import Login from "./pages/Login.jsx";
@@ -14,17 +13,21 @@ import Perfil from "./pages/Perfil.jsx";
 // Versões mobile
 import LoginMobile from "./pages-mobile/LoginMobile.jsx";
 import CadastroMobile from "./pages-mobile/CadastroMobile.jsx";
+import PainelAlunoMobile from "./pages-mobile/PainelAlunoMobile.jsx";
+import CadastroDisciplinaMobile from "./pages-mobile/CadastroDisciplinaMobile.jsx";
+import EstudantesCompativeisMobile from "./pages-mobile/EstudantesCompativeisMobile.jsx";
+import PedidosAjudaMobile from "./pages-mobile/PedidosAjudaMobile.jsx";
+import ChatMobile from "./pages-mobile/ChatMobile.jsx";
+import AvaliacoesMobile from "./pages-mobile/AvaliacoesMobile.jsx";
+import PerfilMobile from "./pages-mobile/PerfilMobile.jsx";
 
 import { apiUrl } from "./services/api.js";
 
-// Recupera o usuário salvo no navegador.
 function carregarUsuarioSalvo() {
   try {
     const usuarioSalvo = localStorage.getItem("conectaedu_usuario");
 
-    if (!usuarioSalvo) {
-      return null;
-    }
+    if (!usuarioSalvo) return null;
 
     const usuario = JSON.parse(usuarioSalvo);
 
@@ -34,7 +37,6 @@ function carregarUsuarioSalvo() {
     }
 
     return usuario;
-
   } catch (erro) {
     console.error("Erro ao recuperar usuário:", erro);
     localStorage.removeItem("conectaedu_usuario");
@@ -42,8 +44,11 @@ function carregarUsuarioSalvo() {
   }
 }
 
-export default function App() {
+function detectarMobile() {
+  return window.matchMedia("(max-width: 800px)").matches;
+}
 
+export default function App() {
   const [usuario, setUsuario] = useState(() => carregarUsuarioSalvo());
 
   const [tela, setTela] = useState(() =>
@@ -61,19 +66,16 @@ export default function App() {
   const [disciplinaInicial, setDisciplinaInicial] = useState(null);
   const [origemEstudantes, setOrigemEstudantes] = useState("inicio");
 
-  // Detecta automaticamente a largura da tela.
-  const [mobile, setMobile] = useState(() =>
-    window.matchMedia("(max-width: 800px)").matches
-  );
+  const [mobile, setMobile] = useState(detectarMobile);
 
   useEffect(() => {
     const consulta = window.matchMedia("(max-width: 800px)");
 
-    function verificarTamanho(event) {
-      setMobile(event.matches);
+    function verificarTamanho() {
+      setMobile(consulta.matches);
     }
 
-    setMobile(consulta.matches);
+    verificarTamanho();
 
     consulta.addEventListener("change", verificarTamanho);
 
@@ -82,7 +84,14 @@ export default function App() {
     };
   }, []);
 
-  // Mantém o usuário salvo enquanto estiver conectado.
+  useEffect(() => {
+    console.log("ConectaEdu - interface selecionada:", {
+      mobile,
+      tela,
+      largura: window.innerWidth
+    });
+  }, [mobile, tela]);
+
   useEffect(() => {
     if (usuario?.id) {
       localStorage.setItem(
@@ -157,7 +166,7 @@ export default function App() {
             cadastro
               ? { nome, email, senha }
               : { email, senha }
-          ),
+          )
         }
       );
 
@@ -192,7 +201,6 @@ export default function App() {
       }
 
       setUsuario(dados);
-
       setDisciplinas([]);
       setErroDisciplinas("");
       setConexaoChatId(null);
@@ -247,7 +255,7 @@ export default function App() {
           nivel: vinculo.nivel,
           descricaoExperiencia: vinculo.descricaoExperiencia,
           idVinculo: vinculo.id,
-          atendimentoAtivo: vinculo.atendimentoAtivo ?? true,
+          atendimentoAtivo: vinculo.atendimentoAtivo ?? true
         }));
 
       setDisciplinas(materias);
@@ -281,6 +289,31 @@ export default function App() {
     setDisciplinaInicial(null);
     setTela("login");
   }
+
+  // DIAGNÓSTICO TEMPORÁRIO
+  return (
+    <div
+      style={{
+        minHeight: "100vh",
+        padding: "24px",
+        background: "#f7f9fc",
+        color: "#17345e",
+        fontFamily: "Arial, sans-serif"
+      }}
+    >
+      <h2>Diagnóstico ConectaEdu</h2>
+
+      <p>
+        Interface selecionada: <strong>{mobile ? "MOBILE" : "DESKTOP"}</strong>
+      </p>
+
+      <p>Largura da janela: {window.innerWidth}px</p>
+
+      <p>Breakpoint mobile (800px): {mobile ? "ATIVO" : "INATIVO"}</p>
+
+      <p>Tela atual: {tela}</p>
+    </div>
+  );
 
   // LOGIN
   if (tela === "login") {
@@ -321,84 +354,104 @@ export default function App() {
     erroDisciplinas,
     onAtualizar: buscarDisciplinas,
     onInicio: () => mudarTela("inicio"),
-    onSair: sair,
+    onSair: sair
   };
 
+  // PERFIL
   if (tela === "perfil") {
-    return (
-      <Perfil
-        usuario={usuario}
-        onInicio={() => mudarTela("inicio")}
-        onSair={sair}
-        onUsuarioAtualizado={setUsuario}
-      />
-    );
+    const propriedadesPerfil = {
+      usuario,
+      onInicio: () => mudarTela("inicio"),
+      onSair: sair,
+      onUsuarioAtualizado: setUsuario
+    };
+
+    return mobile
+      ? <PerfilMobile {...propriedadesPerfil} />
+      : <Perfil {...propriedadesPerfil} />;
   }
 
+  // DISCIPLINAS
   if (tela === "disciplinas") {
-    return (
-      <CadastroDisciplina
-        {...propriedadesComuns}
-        onAbrirEstudantes={(disciplina) =>
-          abrirEstudantes(disciplina, "disciplinas")
-        }
-      />
-    );
+    const propriedadesDisciplinas = {
+      ...propriedadesComuns,
+      onAbrirEstudantes: (disciplina) =>
+        abrirEstudantes(disciplina, "disciplinas")
+    };
+
+    return mobile
+      ? <CadastroDisciplinaMobile {...propriedadesDisciplinas} />
+      : <CadastroDisciplina {...propriedadesDisciplinas} />;
   }
 
+  // ESTUDANTES
   if (tela === "estudantes") {
-    return (
-      <EstudantesCompativeis
-        usuario={usuario}
-        disciplinaInicial={disciplinaInicial}
-        onVoltar={() => mudarTela(origemEstudantes)}
-        onSair={sair}
-      />
-    );
+    const propriedadesEstudantes = {
+      usuario,
+      disciplinaInicial,
+      onVoltar: () => mudarTela(origemEstudantes),
+      onSair: sair
+    };
+
+    return mobile
+      ? <EstudantesCompativeisMobile {...propriedadesEstudantes} />
+      : <EstudantesCompativeis {...propriedadesEstudantes} />;
   }
 
+  // CHAT
   if (tela === "chat") {
-    return (
-      <Chat
-        usuario={usuario}
-        conexaoInicialId={conexaoChatId}
-        onInicio={() => mudarTela("inicio")}
-        onSair={sair}
-      />
-    );
+    const propriedadesChat = {
+      usuario,
+      conexaoInicialId: conexaoChatId,
+      onInicio: () => mudarTela("inicio"),
+      onSair: sair
+    };
+
+    return mobile
+      ? <ChatMobile {...propriedadesChat} />
+      : <Chat {...propriedadesChat} />;
   }
 
+  // SOLICITAÇÕES
   if (tela === "solicitacoes") {
-    return (
-      <PedidosAjuda
-        usuario={usuario}
-        onInicio={() => mudarTela("inicio")}
-        onSair={sair}
-        onAbrirChat={abrirChat}
-        onAbrirAvaliacoes={() => mudarTela("avaliacoes")}
-      />
-    );
+    const propriedadesSolicitacoes = {
+      usuario,
+      onInicio: () => mudarTela("inicio"),
+      onSair: sair,
+      onAbrirChat: abrirChat,
+      onAbrirAvaliacoes: () => mudarTela("avaliacoes")
+    };
+
+    return mobile
+      ? <PedidosAjudaMobile {...propriedadesSolicitacoes} />
+      : <PedidosAjuda {...propriedadesSolicitacoes} />;
   }
 
+  // AVALIAÇÕES
   if (tela === "avaliacoes") {
-    return (
-      <Avaliacoes
-        usuario={usuario}
-        onInicio={() => mudarTela("inicio")}
-        onSair={sair}
-      />
-    );
+    const propriedadesAvaliacoes = {
+      usuario,
+      onInicio: () => mudarTela("inicio"),
+      onSair: sair
+    };
+
+    return mobile
+      ? <AvaliacoesMobile {...propriedadesAvaliacoes} />
+      : <Avaliacoes {...propriedadesAvaliacoes} />;
   }
 
-  return (
-    <PainelAluno
-      {...propriedadesComuns}
-      onAbrirPerfil={() => mudarTela("perfil")}
-      onAbrirDisciplinas={() => mudarTela("disciplinas")}
-      onAbrirEstudantes={() => abrirEstudantes(null, "inicio")}
-      onAbrirSolicitacoes={() => mudarTela("solicitacoes")}
-      onAbrirChat={() => abrirChat(null)}
-      onAbrirAvaliacoes={() => mudarTela("avaliacoes")}
-    />
-  );
+  // PAINEL INICIAL
+  const propriedadesPainel = {
+    ...propriedadesComuns,
+    onAbrirPerfil: () => mudarTela("perfil"),
+    onAbrirDisciplinas: () => mudarTela("disciplinas"),
+    onAbrirEstudantes: () => abrirEstudantes(null, "inicio"),
+    onAbrirSolicitacoes: () => mudarTela("solicitacoes"),
+    onAbrirChat: () => abrirChat(null),
+    onAbrirAvaliacoes: () => mudarTela("avaliacoes")
+  };
+
+  return mobile
+    ? <PainelAlunoMobile {...propriedadesPainel} />
+    : <PainelAluno {...propriedadesPainel} />;
 }

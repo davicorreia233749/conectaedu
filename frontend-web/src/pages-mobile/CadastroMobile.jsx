@@ -1,10 +1,10 @@
-import AuthMobile from "../components-mobile/AuthFormMobile.jsx";
+import AuthFormMobile from "../components-mobile/AuthFormMobile.jsx";
 
 export default function CadastroMobile(props) {
   return (
-    <AuthMobile
+    <AuthFormMobile
       {...props}
-      cadastro
+      cadastro={true}
       onAlternar={props.onAbrirLogin}
     />
   );
