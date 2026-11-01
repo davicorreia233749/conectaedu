@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import "../styles/avaliacoes.css";
+import { apiUrl } from "../services/api.js";
 
 async function requisicao(url, opcoes = {}) {
-  const resposta = await fetch(url, {
+  const resposta = await fetch(apiUrl(url), {
     ...opcoes,
     headers: {
       "Content-Type": "application/json",
@@ -16,13 +17,16 @@ async function requisicao(url, opcoes = {}) {
   }
 
   if (resposta.status === 204) return null;
+
   const texto = await resposta.text();
   return texto ? JSON.parse(texto) : null;
 }
 
 function dataLegivel(data) {
   if (!data) return "Data não informada";
+
   const valor = new Date(data);
+
   return Number.isNaN(valor.getTime())
     ? "Data não informada"
     : valor.toLocaleDateString("pt-BR");
@@ -30,13 +34,17 @@ function dataLegivel(data) {
 
 export default function Avaliacoes({ usuario, onInicio, onSair }) {
   const usuarioId = Number(usuario?.id);
+
   const [avaliacoes, setAvaliacoes] = useState([]);
   const [conexoes, setConexoes] = useState([]);
   const [avaliacoesFeitas, setAvaliacoesFeitas] = useState([]);
+
   const [carregando, setCarregando] = useState(true);
   const [enviando, setEnviando] = useState(false);
+
   const [erro, setErro] = useState("");
   const [sucesso, setSucesso] = useState("");
+
   const [conexaoSelecionada, setConexaoSelecionada] = useState(null);
   const [nota, setNota] = useState("5");
   const [comentario, setComentario] = useState("");

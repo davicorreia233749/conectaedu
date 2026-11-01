@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { apiUrl } from "../services/api.js";
 import "../styles/painel.css";
 
 function PainelAluno({
@@ -35,6 +36,7 @@ function PainelAluno({
     (notificacao) => notificacao.lida !== true
   ).length;
 
+  // CARREGAR NOTIFICAÇÕES
   const carregarNotificacoes = useCallback(async () => {
     if (!usuario?.id) return;
 
@@ -43,7 +45,7 @@ function PainelAluno({
 
     try {
       const resposta = await fetch(
-        `/api/notificacoes/usuario/${usuario.id}`
+        apiUrl(`/api/notificacoes/usuario/${usuario.id}`)
       );
 
       if (!resposta.ok) {
@@ -57,14 +59,12 @@ function PainelAluno({
       }
 
       setNotificacoes(dados);
-
     } catch (erro) {
       console.error("Erro ao carregar notificações:", erro);
 
       setErroNotificacoes(
         "Não foi possível carregar as notificações."
       );
-
     } finally {
       setCarregandoNotificacoes(false);
     }
@@ -74,6 +74,7 @@ function PainelAluno({
     carregarNotificacoes();
   }, [carregarNotificacoes]);
 
+  // FECHAR NOTIFICAÇÕES AO CLICAR FORA OU PRESSIONAR ESC
   useEffect(() => {
     if (!notificacoesAbertas) return;
 
@@ -111,10 +112,11 @@ function PainelAluno({
     }
   }
 
+  // MARCAR NOTIFICAÇÃO COMO LIDA
   async function marcarComoLida(id) {
     try {
       const resposta = await fetch(
-        `/api/notificacoes/${id}/lida`,
+        apiUrl(`/api/notificacoes/${id}/lida`),
         {
           method: "PATCH",
         }
@@ -131,7 +133,6 @@ function PainelAluno({
             : notificacao
         )
       );
-
     } catch (erro) {
       console.error("Erro ao marcar notificação como lida:", erro);
 
@@ -175,7 +176,6 @@ function PainelAluno({
         </div>
 
         <div className="painel-acoes">
-
           {/* NOTIFICAÇÕES */}
           <div
             className="area-notificacoes"

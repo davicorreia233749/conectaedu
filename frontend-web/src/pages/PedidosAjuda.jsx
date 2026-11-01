@@ -1,11 +1,11 @@
-
 import { useCallback, useEffect, useMemo, useState } from "react";
 import "../styles/pedidos.css";
+import { apiUrl } from "../services/api.js";
 
 const API = "/api";
 
 async function requisicao(url, opcoes = {}) {
-  const resposta = await fetch(url, {
+  const resposta = await fetch(apiUrl(url), {
     ...opcoes,
     headers: {
       "Content-Type": "application/json",

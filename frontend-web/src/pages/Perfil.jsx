@@ -1,5 +1,5 @@
-
 import { useEffect, useState } from "react";
+import { apiUrl } from "../services/api.js";
 import "../styles/perfil.css";
 
 export default function Perfil({
@@ -50,7 +50,7 @@ export default function Perfil({
 
     try {
       const resposta = await fetch(
-        `/api/usuarios/${usuario.id}/perfil`,
+        apiUrl(`/api/usuarios/${usuario.id}/perfil`),
         {
           method: "PUT",
           headers: {

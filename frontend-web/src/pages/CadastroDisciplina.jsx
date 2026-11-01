@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import "../styles/disciplinas.css";
+import { apiUrl } from "../services/api.js";
 
 function CadastroDisciplina({
   usuario,
@@ -37,7 +38,7 @@ function CadastroDisciplina({
       try {
         setCarregandoCatalogo(true);
 
-        const resposta = await fetch("/api/disciplinas");
+        const resposta = await fetch(apiUrl("/api/disciplinas"));
 
         if (!resposta.ok) {
           throw new Error("Não foi possível carregar as disciplinas.");
@@ -134,7 +135,7 @@ function CadastroDisciplina({
     try {
       setSalvando(true);
 
-      const resposta = await fetch("/api/usuario-disciplinas", {
+      const resposta = await fetch(apiUrl("/api/usuario-disciplinas"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -192,7 +193,7 @@ function CadastroDisciplina({
       setSalvando(true);
 
       const resposta = await fetch(
-        `/api/usuario-disciplinas/${obterIdVinculo(item)}`,
+        apiUrl(`/api/usuario-disciplinas/${obterIdVinculo(item)}`),
         {
           method: "PUT",
           headers: {
@@ -235,7 +236,9 @@ function CadastroDisciplina({
       setSalvando(true);
 
       const resposta = await fetch(
-        `/api/usuario-disciplinas/${obterIdVinculo(item)}/atendimento?usuarioId=${usuario.id}&ativo=${ativo}`,
+        apiUrl(
+          `/api/usuario-disciplinas/${obterIdVinculo(item)}/atendimento?usuarioId=${usuario.id}&ativo=${ativo}`
+        ),
         {
           method: "PATCH",
         }
@@ -276,7 +279,9 @@ function CadastroDisciplina({
       setSalvando(true);
 
       const resposta = await fetch(
-        `/api/usuario-disciplinas/${obterIdVinculo(item)}?usuarioId=${usuario.id}`,
+        apiUrl(
+          `/api/usuario-disciplinas/${obterIdVinculo(item)}?usuarioId=${usuario.id}`
+        ),
         {
           method: "DELETE",
         }

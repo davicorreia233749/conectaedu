@@ -1,6 +1,7 @@
 ﻿
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "../styles/chat.css";
+import { apiUrl } from "../services/api.js";
 
 function Chat({ usuario, conexaoInicialId = null, onInicio, onSair }) {
   const [conexoes, setConexoes] = useState([]);
@@ -27,11 +28,11 @@ function Chat({ usuario, conexaoInicialId = null, onInicio, onSair }) {
     "CANCELADA",
   ].includes(String(conexaoAtiva?.status || "").toUpperCase());
 
-  // Busca as mensagens da conexão, considerando as ocultações do usuário.
+  // Busca as mensagens da conexão.
   const obterMensagensConexao = useCallback(
     async (conexaoId) => {
       const resposta = await fetch(
-        `/api/mensagens/conexao/${conexaoId}/usuario/${usuarioId}`
+        apiUrl(`/api/mensagens/conexao/${conexaoId}/usuario/${usuarioId}`)
       );
 
       if (!resposta.ok) {
@@ -100,7 +101,7 @@ function Chat({ usuario, conexaoInicialId = null, onInicio, onSair }) {
 
     try {
       const resposta = await fetch(
-        `/api/conexoes/participante/${usuarioId}`
+        apiUrl(`/api/conexoes/participante/${usuarioId}`)
       );
 
       if (!resposta.ok) {
@@ -174,7 +175,7 @@ function Chat({ usuario, conexaoInicialId = null, onInicio, onSair }) {
   const atualizarOrdemConversas = useCallback(async () => {
     try {
       const resposta = await fetch(
-        `/api/conexoes/participante/${usuarioId}`
+        apiUrl(`/api/conexoes/participante/${usuarioId}`)
       );
 
       if (!resposta.ok) return;
@@ -225,7 +226,7 @@ function Chat({ usuario, conexaoInicialId = null, onInicio, onSair }) {
           );
 
           for (const mensagem of recebidasNaoLidas) {
-            await fetch(`/api/mensagens/${mensagem.id}/lida`, {
+            await fetch(apiUrl(`/api/mensagens/${mensagem.id}/lida`), {
               method: "PATCH",
             });
           }
@@ -366,7 +367,7 @@ function Chat({ usuario, conexaoInicialId = null, onInicio, onSair }) {
     setAviso("");
 
     try {
-      const resposta = await fetch("/api/mensagens", {
+      const resposta = await fetch(apiUrl("/api/mensagens"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -417,7 +418,7 @@ function Chat({ usuario, conexaoInicialId = null, onInicio, onSair }) {
 
     try {
       const resposta = await fetch(
-        `/api/mensagens/${mensagemId}/usuario/${usuarioId}`,
+        apiUrl(`/api/mensagens/${mensagemId}/usuario/${usuarioId}`),
         {
           method: "DELETE",
         }
@@ -463,7 +464,7 @@ function Chat({ usuario, conexaoInicialId = null, onInicio, onSair }) {
 
     try {
       const resposta = await fetch(
-        `/api/conexoes/${conexaoAtiva.id}/ocultar/${usuarioId}`,
+        apiUrl(`/api/conexoes/${conexaoAtiva.id}/ocultar/${usuarioId}`),
         {
           method: "PATCH",
         }

@@ -1,8 +1,6 @@
-
 import { useCallback, useEffect, useMemo, useState } from "react";
 import "../styles/estudantes.css";
-
-const API = "/api";
+import { apiUrl } from "../services/api.js";
 
 function normalizarTexto(valor) {
   return String(valor ?? "")
@@ -85,8 +83,8 @@ export default function EstudantesCompativeis({
 
     try {
       const [resEstudantes, resDisciplinas] = await Promise.all([
-        fetch(`${API}/usuario-disciplinas/compativeis/${usuarioId}`),
-        fetch(`${API}/disciplinas`),
+        fetch(apiUrl(`/api/usuario-disciplinas/compativeis/${usuarioId}`)),
+        fetch(apiUrl("/api/disciplinas")),
       ]);
 
       if (!resEstudantes.ok) {
@@ -187,7 +185,7 @@ export default function EstudantesCompativeis({
 
     try {
       const resposta = await fetch(
-        `${API}/avaliacoes/recebidas/${estudanteUsuarioId}`
+        apiUrl(`/api/avaliacoes/recebidas/${estudanteUsuarioId}`)
       );
 
       if (!resposta.ok) {
@@ -269,7 +267,7 @@ export default function EstudantesCompativeis({
     setMensagem("");
 
     try {
-      const resPedido = await fetch(`${API}/pedidos`, {
+      const resPedido = await fetch(apiUrl("/api/pedidos"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -292,7 +290,7 @@ export default function EstudantesCompativeis({
         );
       }
 
-      const resConexao = await fetch(`${API}/conexoes`, {
+      const resConexao = await fetch(apiUrl("/api/conexoes"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
