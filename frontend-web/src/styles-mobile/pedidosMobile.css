@@ -1,558 +1,495 @@
+
+/* ========================================
+   PEDIDOS DE AJUDA - MOBILE
+======================================== */
+
 .pedidos-mobile {
-  display: none;
+  width: 100%;
+  min-height: 100vh;
+  padding: 20px 16px 36px;
+  background: #f5f7fb;
+  color: #1e293b;
+  font-family: inherit;
+  box-sizing: border-box;
 }
 
-@media (max-width: 800px) {
+.pedidos-mobile *,
+.pedidos-mobile *::before,
+.pedidos-mobile *::after {
+  box-sizing: border-box;
+}
+
+/* ========================================
+   CABEÇALHO
+======================================== */
+
+.pedidos-mobile-cabecalho {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.pedidos-mobile-marca {
+  min-width: 0;
+}
+
+.pedidos-mobile-etiqueta {
+  display: inline-block;
+  margin-bottom: 8px;
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.pedidos-mobile-marca h1 {
+  margin: 0;
+  color: #172554;
+  font-size: 27px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.pedidos-mobile-marca p {
+  margin: 8px 0 0;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.pedidos-mobile-cabecalho-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+/* ========================================
+   BOTÕES
+======================================== */
+
+.pedidos-mobile button {
+  min-height: 42px;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.pedidos-mobile button:active {
+  transform: scale(0.98);
+}
+
+.pedidos-mobile button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.pedidos-mobile-atualizar,
+.pedidos-mobile-botao-secundario {
+  background: #e8eef8;
+  color: #334155;
+}
+
+.pedidos-mobile-atualizar:hover,
+.pedidos-mobile-botao-secundario:hover {
+  background: #dbe5f4;
+}
+
+.pedidos-mobile-botao-principal {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.pedidos-mobile-botao-principal:hover {
+  background: #1d4ed8;
+}
+
+/* ========================================
+   MENSAGENS
+======================================== */
+
+.pedidos-mobile-mensagem {
+  margin-bottom: 16px;
+  padding: 13px 15px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.pedidos-mobile-erro {
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.pedidos-mobile-sucesso {
+  border: 1px solid #bbf7d0;
+  background: #f0fdf4;
+  color: #15803d;
+}
+
+/* ========================================
+   RESUMO
+======================================== */
+
+.pedidos-mobile-resumo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+  margin-bottom: 25px;
+}
+
+.pedidos-mobile-resumo-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  min-height: 92px;
+  padding: 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 13px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
+}
+
+.pedidos-mobile-resumo-card strong {
+  color: #1d4ed8;
+  font-size: 25px;
+  font-weight: 800;
+}
+
+.pedidos-mobile-resumo-card span {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ========================================
+   ÁREA DA LISTA
+======================================== */
+
+.pedidos-mobile-lista {
+  width: 100%;
+}
+
+.pedidos-mobile-abas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 22px;
+  padding: 5px;
+  border-radius: 12px;
+  background: #e9eef6;
+}
+
+.pedidos-mobile-aba {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  background: transparent;
+  color: #64748b;
+}
+
+.pedidos-mobile-aba span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 6px;
+  border-radius: 20px;
+  background: rgba(100, 116, 139, 0.12);
+  font-size: 11px;
+}
+
+.pedidos-mobile-aba.ativa {
+  background: #ffffff;
+  color: #1d4ed8;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+/* ========================================
+   TÍTULO E FILTRO
+======================================== */
+
+.pedidos-mobile-lista-topo {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-bottom: 18px;
+}
+
+.pedidos-mobile-lista-topo h2 {
+  margin: 0;
+  color: #172554;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.pedidos-mobile-lista-topo p {
+  margin: 6px 0 0;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.pedidos-mobile-filtro {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: 100%;
+}
+
+.pedidos-mobile-filtro span {
+  color: #475569;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pedidos-mobile-filtro select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  outline: none;
+  background: #ffffff;
+  color: #334155;
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.pedidos-mobile-filtro select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+/* ========================================
+   LISTA DE CARDS
+======================================== */
+
+.pedidos-mobile-grade {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pedidos-mobile-card {
+  width: 100%;
+  padding: 17px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.035);
+}
+
+.pedidos-mobile-card-topo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 11px;
+  margin-bottom: 13px;
+}
+
+.pedidos-mobile-identificador {
+  display: block;
+  margin-bottom: 7px;
+  color: #94a3b8;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+}
+
+.pedidos-mobile-card h3 {
+  margin: 0;
+  color: #1e293b;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.pedidos-mobile-disciplina {
+  margin: 5px 0 0;
+  color: #2563eb;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pedidos-mobile-descricao {
+  margin: 0 0 15px;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* ========================================
+   STATUS
+======================================== */
+
+.pedidos-mobile-status {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.pedidos-mobile-status-aberto {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.pedidos-mobile-status-em_atendimento {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.pedidos-mobile-status-concluido {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.pedidos-mobile-status-cancelado {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.pedidos-mobile-status-recusado {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+/* ========================================
+   INFORMAÇÕES
+======================================== */
+
+.pedidos-mobile-informacoes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 15px 0;
+  padding: 13px;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.pedidos-mobile-informacoes p {
+  margin: 0;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.pedidos-mobile-informacoes strong {
+  color: #334155;
+}
+
+/* ========================================
+   AÇÕES DOS CARDS
+======================================== */
+
+.pedidos-mobile-acoes {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 14px;
+}
+
+.pedidos-mobile-acoes button {
+  width: 100%;
+}
+
+.pedidos-mobile-avaliado {
+  display: block;
+  padding: 11px;
+  border-radius: 9px;
+  background: #f1f5f9;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* ========================================
+   ESTADO VAZIO / CARREGAMENTO
+======================================== */
+
+.pedidos-mobile-vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 190px;
+  padding: 25px 18px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 14px;
+  background: #ffffff;
+  text-align: center;
+}
+
+.pedidos-mobile-vazio-icone {
+  margin-bottom: 12px;
+  font-size: 30px;
+}
+
+.pedidos-mobile-vazio h3 {
+  margin: 0;
+  color: #334155;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.pedidos-mobile-vazio p {
+  max-width: 280px;
+  margin: 8px 0 0;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* ========================================
+   TELAS MUITO PEQUENAS
+======================================== */
+
+@media (max-width: 360px) {
   .pedidos-mobile {
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-    min-height: 100dvh;
-    width: 100%;
-    background: #f5f7fb;
-    color: #263449;
-    font-family: inherit;
-    box-sizing: border-box;
+    padding: 16px 12px 28px;
   }
 
-  .pedidos-mobile *,
-  .pedidos-mobile *::before,
-  .pedidos-mobile *::after {
-    box-sizing: border-box;
+  .pedidos-mobile-marca h1 {
+    font-size: 24px;
   }
 
-  .pam-cabecalho {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 15px 18px;
-    background: #fff;
-    border-bottom: 1px solid #e8edf4;
-  }
-
-  .pam-marca {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-  }
-
-  .pam-marca-icone {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 13px;
-    background: #e8efff;
-    color: #315fbd;
-    font-size: 19px;
-    font-weight: 800;
-  }
-
-  .pam-marca div {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
-
-  .pam-marca strong {
-    color: #25344b;
-    font-size: 15px;
-  }
-
-  .pam-marca small {
-    color: #8792a4;
-    font-size: 11px;
-  }
-
-  .pam-cabecalho-acoes button {
-    padding: 8px 12px;
-    border: 1px solid #e2e7ef;
-    border-radius: 9px;
-    background: #fff;
-    color: #596579;
-    font-size: 12px;
-    font-weight: 600;
-  }
-
-  .pam-conteudo {
-    flex: 1;
-    width: 100%;
-    padding: 25px 17px 22px;
-  }
-
-  .pam-titulo {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 22px;
-  }
-
-  .pam-etiqueta {
-    color: #5275c5;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 1.3px;
-  }
-
-  .pam-titulo h1 {
-    margin: 5px 0 6px;
-    color: #202d42;
-    font-size: 25px;
-    font-weight: 750;
-    letter-spacing: -0.7px;
-  }
-
-  .pam-titulo p {
-    max-width: 270px;
-    margin: 0;
-    color: #7b8799;
-    font-size: 12px;
-    line-height: 1.5;
-  }
-
-  .pam-atualizar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 42px;
-    height: 42px;
-    border: 1px solid #e1e8f2;
-    border-radius: 13px;
-    background: #fff;
-    color: #4269bd;
-    font-size: 25px;
-  }
-
-  .pam-atualizar:disabled {
-    opacity: 0.5;
-  }
-
-  .pam-mensagem {
-    padding: 11px 13px;
-    margin-bottom: 13px;
-    border-radius: 9px;
-    font-size: 11px;
-    line-height: 1.5;
-  }
-
-  .pam-erro {
-    border: 1px solid #f1cccc;
-    background: #fff1f1;
-    color: #a33e3e;
-  }
-
-  .pam-sucesso {
-    border: 1px solid #cce8d7;
-    background: #effaf3;
-    color: #34764d;
-  }
-
-  /* Resumo */
-
-  .pam-resumo {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    margin-bottom: 25px;
-  }
-
-  .pam-resumo-card {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    min-height: 83px;
+  .pedidos-mobile-card {
     padding: 14px;
-    border: 1px solid #e7ecf3;
-    border-radius: 13px;
-    background: #fff;
   }
 
-  .pam-resumo-card span {
-    color: #315fbd;
-    font-size: 23px;
-    font-weight: 750;
+  .pedidos-mobile-resumo-card {
+    padding: 13px;
   }
 
-  .pam-resumo-card small {
-    color: #7e899b;
-    font-size: 11px;
+  .pedidos-mobile-resumo-card strong {
+    font-size: 22px;
   }
 
-  /* Abas */
-
-  .pam-abas {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 5px;
-    padding: 5px;
-    margin-bottom: 19px;
-    border-radius: 13px;
-    background: #e9edf5;
-  }
-
-  .pam-abas button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    min-width: 0;
-    padding: 11px 5px;
-    border: none;
-    border-radius: 9px;
-    background: transparent;
-    color: #68758a;
-    font-size: 11px;
-    font-weight: 650;
-    transition: background 0.2s, color 0.2s;
-  }
-
-  .pam-abas button.ativa {
-    background: #fff;
-    color: #315fbd;
-    box-shadow: 0 2px 7px rgba(30, 50, 90, 0.08);
-  }
-
-  .pam-abas button span {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 19px;
-    height: 19px;
-    padding: 0 5px;
-    border-radius: 20px;
-    background: #eef2f9;
-    color: #65748b;
-    font-size: 10px;
-  }
-
-  .pam-abas button.ativa span {
-    background: #e8efff;
-    color: #315fbd;
-  }
-
-  /* Cabeçalho da lista e filtro */
-
-  .pam-lista-topo {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    margin-bottom: 17px;
-  }
-
-  .pam-lista-topo h2 {
-    margin: 0 0 5px;
-    color: #2b394e;
-    font-size: 16px;
-    font-weight: 750;
-  }
-
-  .pam-lista-topo p {
-    margin: 0;
-    color: #8994a5;
-    font-size: 11px;
-    line-height: 1.5;
-  }
-
-  .pam-filtro {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-  }
-
-  .pam-filtro span {
-    color: #69768a;
-    font-size: 11px;
-    font-weight: 650;
-  }
-
-  .pam-filtro select {
-    width: 100%;
-    min-height: 43px;
-    padding: 0 12px;
-    border: 1px solid #e1e7f0;
-    border-radius: 10px;
-    outline: none;
-    background: #fff;
-    color: #45546a;
-    font: inherit;
+  .pedidos-mobile button {
     font-size: 12px;
-  }
-
-  .pam-filtro select:focus {
-    border-color: #8ba8e1;
-  }
-
-  /* Cartões de pedidos */
-
-  .pam-grade {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .pam-pedido-card {
-    min-width: 0;
-    padding: 15px;
-    border: 1px solid #e7ecf3;
-    border-radius: 14px;
-    background: #fff;
-    box-shadow: 0 2px 7px rgba(30, 45, 70, 0.025);
-  }
-
-  .pam-card-topo {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 9px;
-  }
-
-  .pam-card-identificacao {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .pam-identificador {
-    color: #8290a5;
-    font-size: 9px;
-    font-weight: 750;
-    letter-spacing: 0.7px;
-  }
-
-  .pam-card-identificacao h3 {
-    margin: 6px 0;
-    color: #2b394e;
-    font-size: 14px;
-    font-weight: 750;
-    line-height: 1.4;
-    overflow-wrap: anywhere;
-  }
-
-  .pam-disciplina {
-    color: #5875b1;
-    font-size: 10px;
-  }
-
-  .pam-status {
-    flex-shrink: 0;
-    max-width: 120px;
-    padding: 6px 8px;
-    border-radius: 20px;
-    font-size: 9px;
-    font-weight: 700;
-    line-height: 1.3;
-    text-align: center;
-  }
-
-  .pam-status-aberto {
-    background: #fff5df;
-    color: #9a7125;
-  }
-
-  .pam-status-em_atendimento {
-    background: #eaf1ff;
-    color: #4167b5;
-  }
-
-  .pam-status-concluido {
-    background: #eaf7ef;
-    color: #398354;
-  }
-
-  .pam-status-cancelado,
-  .pam-status-recusado {
-    background: #f1f1f3;
-    color: #777f8c;
-  }
-
-  .pam-descricao {
-    margin: 14px 0;
-    color: #68758a;
-    font-size: 12px;
-    line-height: 1.6;
-    overflow-wrap: anywhere;
-  }
-
-  .pam-informacoes {
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
-    padding: 11px 0;
-    border-top: 1px solid #edf0f5;
-    border-bottom: 1px solid #edf0f5;
-  }
-
-  .pam-informacoes div {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
-
-  .pam-informacoes strong {
-    color: #8994a5;
-    font-size: 9px;
-    font-weight: 650;
-  }
-
-  .pam-informacoes span {
-    color: #45546a;
-    font-size: 11px;
-  }
-
-  /* Ações */
-
-  .pam-acoes {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 13px;
-  }
-
-  .pam-acoes button {
-    flex: 1 1 100%;
-    min-height: 41px;
-    padding: 10px 12px;
-    border-radius: 9px;
-    font: inherit;
-    font-size: 11px;
-    font-weight: 700;
-    transition: opacity 0.2s, background 0.2s;
-  }
-
-  .pam-botao-principal {
-    border: 1px solid #4269bd;
-    background: #4269bd;
-    color: #fff;
-  }
-
-  .pam-botao-secundario {
-    border: 1px solid #dce3ed;
-    background: #fff;
-    color: #65748a;
-  }
-
-  .pam-acoes button:disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
-  }
-
-  .pam-avaliado {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex: 1 1 100%;
-    min-height: 37px;
-    padding: 8px;
-    border-radius: 9px;
-    background: #eff7f1;
-    color: #47815a;
-    font-size: 11px;
-    font-weight: 650;
-  }
-
-  /* Estado vazio e carregamento */
-
-  .pam-vazio {
-    display: flex;
-    align-items: center;
-    flex-direction: column;
-    justify-content: center;
-    min-height: 190px;
-    padding: 25px 20px;
-    border: 1px dashed #dce3ed;
-    border-radius: 14px;
-    background: #fff;
-    text-align: center;
-  }
-
-  .pam-vazio > span:not(.pam-carregando) {
-    margin-bottom: 11px;
-    color: #8ba3d4;
-    font-size: 30px;
-  }
-
-  .pam-vazio h3 {
-    margin: 0;
-    color: #39475c;
-    font-size: 13px;
-  }
-
-  .pam-vazio p {
-    max-width: 260px;
-    margin: 7px 0 0;
-    color: #8994a5;
-    font-size: 11px;
-    line-height: 1.5;
-  }
-
-  .pam-carregando {
-    width: 27px;
-    height: 27px;
-    border: 3px solid #e5ebf5;
-    border-top-color: #5275c5;
-    border-radius: 50%;
-    animation: pam-girar 0.8s linear infinite;
-  }
-
-  @keyframes pam-girar {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-
-  /* Rodapé */
-
-  .pam-rodape {
-    padding: 12px 17px max(12px, env(safe-area-inset-bottom));
-    border-top: 1px solid #e8edf4;
-    background: #fff;
-  }
-
-  .pam-rodape button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    width: 100%;
-    padding: 12px;
-    border: 1px solid #e0e7f1;
-    border-radius: 11px;
-    background: #fff;
-    color: #526b9d;
-    font-size: 12px;
-    font-weight: 650;
-  }
-
-  .pam-rodape button span {
-    font-size: 17px;
-  }
-}
-
-@media (max-width: 380px) {
-  .pam-conteudo {
-    padding-right: 12px;
-    padding-left: 12px;
-  }
-
-  .pam-resumo {
-    gap: 8px;
-  }
-
-  .pam-resumo-card {
-    padding: 11px;
-  }
-
-  .pam-abas button {
-    font-size: 10px;
-  }
-
-  .pam-card-topo {
-    flex-direction: column;
-  }
-
-  .pam-status {
-    max-width: 100%;
   }
 }

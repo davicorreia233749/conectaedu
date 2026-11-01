@@ -1,18 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { apiUrl } from "../services/api.js";
 import "../styles-mobile/painelMobile.css";
 
-export default function PainelAlunoMobile({
+function PainelAlunoMobile({
   usuario,
   disciplinas = [],
-  carregandoDisciplinas = false,
-  erroDisciplinas = "",
-  notificacoes = [],
-  carregandoNotificacoes = false,
-  erroNotificacoes = "",
-  carregarNotificacoes = () => {},
-  marcarComoLida = () => {},
-  formatarData = (data) =>
-    data ? new Date(data).toLocaleString("pt-BR") : "",
+  carregandoDisciplinas,
+  erroDisciplinas,
   onAbrirPerfil,
   onAbrirDisciplinas,
   onAbrirEstudantes,
@@ -21,7 +15,12 @@ export default function PainelAlunoMobile({
   onAbrirAvaliacoes,
   onSair,
 }) {
+  const [notificacoes, setNotificacoes] = useState([]);
+  const [carregandoNotificacoes, setCarregandoNotificacoes] =
+    useState(false);
+  const [erroNotificacoes, setErroNotificacoes] = useState("");
   const [notificacoesAbertas, setNotificacoesAbertas] = useState(false);
+
   const areaNotificacoesRef = useRef(null);
 
   const disciplinasQueOferece = disciplinas.filter(
@@ -38,15 +37,42 @@ export default function PainelAlunoMobile({
     (notificacao) => notificacao.lida !== true
   ).length;
 
-  function alternarNotificacoes() {
-    const vaiAbrir = !notificacoesAbertas;
+  const carregarNotificacoes = useCallback(async () => {
+    if (!usuario?.id) return;
 
-    setNotificacoesAbertas(vaiAbrir);
+    setCarregandoNotificacoes(true);
+    setErroNotificacoes("");
 
-    if (vaiAbrir) {
-      carregarNotificacoes();
+    try {
+      const resposta = await fetch(
+        apiUrl(`/api/notificacoes/usuario/${usuario.id}`)
+      );
+
+      if (!resposta.ok) {
+        throw new Error(`Erro ${resposta.status}`);
+      }
+
+      const dados = await resposta.json();
+
+      if (!Array.isArray(dados)) {
+        throw new Error("Formato inesperado das notificações.");
+      }
+
+      setNotificacoes(dados);
+    } catch (erro) {
+      console.error("Erro ao carregar notificações:", erro);
+
+      setErroNotificacoes(
+        "Não foi possível carregar as notificações."
+      );
+    } finally {
+      setCarregandoNotificacoes(false);
     }
-  }
+  }, [usuario?.id]);
+
+  useEffect(() => {
+    carregarNotificacoes();
+  }, [carregarNotificacoes]);
 
   useEffect(() => {
     if (!notificacoesAbertas) return;
@@ -67,47 +93,125 @@ export default function PainelAlunoMobile({
     }
 
     document.addEventListener("mousedown", fecharAoClicarFora);
+    document.addEventListener("touchstart", fecharAoClicarFora);
     document.addEventListener("keydown", fecharComEsc);
 
     return () => {
       document.removeEventListener("mousedown", fecharAoClicarFora);
+      document.removeEventListener("touchstart", fecharAoClicarFora);
       document.removeEventListener("keydown", fecharComEsc);
     };
   }, [notificacoesAbertas]);
 
+  async function alternarNotificacoes() {
+    const vaiAbrir = !notificacoesAbertas;
+
+    setNotificacoesAbertas(vaiAbrir);
+
+    if (vaiAbrir) {
+      await carregarNotificacoes();
+    }
+  }
+
+  async function marcarComoLida(id) {
+    try {
+      const resposta = await fetch(
+        apiUrl(`/api/notificacoes/${id}/lida`),
+        {
+          method: "PATCH",
+        }
+      );
+
+      if (!resposta.ok) {
+        throw new Error(`Erro ${resposta.status}`);
+      }
+
+      setNotificacoes((anteriores) =>
+        anteriores.map((notificacao) =>
+          notificacao.id === id
+            ? { ...notificacao, lida: true }
+            : notificacao
+        )
+      );
+    } catch (erro) {
+      console.error("Erro ao marcar notificação como lida:", erro);
+
+      setErroNotificacoes(
+        "Não foi possível marcar a notificação como lida."
+      );
+    }
+  }
+
+  function formatarData(data) {
+    if (!data) return "";
+
+    const dataConvertida = new Date(data);
+
+    if (Number.isNaN(dataConvertida.getTime())) {
+      return "";
+    }
+
+    return dataConvertida.toLocaleString("pt-BR", {
+      day: "2-digit",
+      month: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  }
+
   return (
     <main className="painel-mobile">
-      <header className="pm-cabecalho">
-        <div className="pm-marca">
-          conecta<span>edu</span>
+      <header className="painel-mobile-cabecalho">
+        <div className="painel-mobile-identificacao">
+          <span className="painel-mobile-etiqueta">
+            CONECTA EDU
+          </span>
+
+          <h1>Olá, {usuario?.nome ?? "Estudante"}!</h1>
+
+          <p>
+            Aprenda, compartilhe conhecimentos e avance nos seus estudos.
+          </p>
         </div>
 
-        <div className="pm-acoes-cabecalho">
-          <div className="pm-area-notificacoes" ref={areaNotificacoesRef}>
+        <div className="painel-mobile-acoes">
+          <div
+            className="painel-mobile-area-notificacoes"
+            ref={areaNotificacoesRef}
+          >
             <button
+              className="painel-mobile-botao-notificacoes"
               type="button"
-              className="pm-botao-icone"
               onClick={alternarNotificacoes}
+              title="Notificações"
               aria-label={`Notificações. ${totalNaoLidas} não lidas`}
               aria-expanded={notificacoesAbertas}
             >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                className="painel-mobile-icone-sino"
+              >
                 <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
                 <path d="M10 21h4" />
               </svg>
 
               {totalNaoLidas > 0 && (
-                <span className="pm-contador">
+                <span className="painel-mobile-contador-notificacoes">
                   {totalNaoLidas > 99 ? "99+" : totalNaoLidas}
                 </span>
               )}
             </button>
 
             {notificacoesAbertas && (
-              <section className="pm-notificacoes">
-                <div className="pm-notificacoes-topo">
+              <section
+                className="painel-mobile-notificacoes"
+                aria-label="Lista de notificações"
+              >
+                <div className="painel-mobile-notificacoes-topo">
                   <div>
                     <h2>Notificações</h2>
+
                     <p>
                       {totalNaoLidas === 0
                         ? "Você está em dia."
@@ -119,9 +223,10 @@ export default function PainelAlunoMobile({
 
                   <button
                     type="button"
-                    className="pm-atualizar"
+                    className="painel-mobile-atualizar-notificacoes"
                     onClick={carregarNotificacoes}
                     disabled={carregandoNotificacoes}
+                    title="Atualizar notificações"
                     aria-label="Atualizar notificações"
                   >
                     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -134,28 +239,45 @@ export default function PainelAlunoMobile({
                 </div>
 
                 {erroNotificacoes && (
-                  <p className="pm-erro" role="alert">
+                  <p
+                    className="painel-mobile-erro-notificacoes"
+                    role="alert"
+                  >
                     {erroNotificacoes}
                   </p>
                 )}
 
-                <div className="pm-lista-notificacoes">
-                  {carregandoNotificacoes && notificacoes.length === 0 ? (
-                    <p className="pm-vazio">Carregando notificações...</p>
-                  ) : notificacoes.length === 0 ? (
-                    <p className="pm-vazio">
-                      Nenhuma notificação por enquanto.
+                <div className="painel-mobile-lista-notificacoes">
+                  {carregandoNotificacoes &&
+                  notificacoes.length === 0 ? (
+                    <p className="painel-mobile-estado-notificacoes">
+                      Carregando notificações...
                     </p>
+                  ) : notificacoes.length === 0 ? (
+                    <div className="painel-mobile-notificacoes-vazias">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+                        <path d="M10 21h4" />
+                      </svg>
+
+                      <p>Nenhuma notificação por enquanto.</p>
+                    </div>
                   ) : (
                     notificacoes.map((notificacao) => (
                       <article
                         key={notificacao.id}
-                        className={`pm-item-notificacao ${
-                          notificacao.lida !== true ? "pm-nao-lida" : ""
+                        className={`painel-mobile-item-notificacao ${
+                          notificacao.lida !== true
+                            ? "nao-lida"
+                            : ""
                         }`}
                       >
-                        <div className="pm-item-notificacao-conteudo">
-                          <div className="pm-notificacao-titulo">
+                        <div className="painel-mobile-indicador-notificacao">
+                          {notificacao.lida !== true && <span />}
+                        </div>
+
+                        <div className="painel-mobile-conteudo-notificacao">
+                          <div className="painel-mobile-titulo-notificacao">
                             <h3>{notificacao.titulo}</h3>
 
                             {notificacao.tipo && (
@@ -165,7 +287,7 @@ export default function PainelAlunoMobile({
 
                           <p>{notificacao.mensagem}</p>
 
-                          <div className="pm-notificacao-rodape">
+                          <div className="painel-mobile-rodape-notificacao">
                             <time>
                               {formatarData(notificacao.dataCriacao)}
                             </time>
@@ -173,7 +295,9 @@ export default function PainelAlunoMobile({
                             {notificacao.lida !== true && (
                               <button
                                 type="button"
-                                onClick={() => marcarComoLida(notificacao.id)}
+                                onClick={() =>
+                                  marcarComoLida(notificacao.id)
+                                }
                               >
                                 Marcar como lida
                               </button>
@@ -185,162 +309,237 @@ export default function PainelAlunoMobile({
                   )}
                 </div>
 
-                {carregandoNotificacoes && notificacoes.length > 0 && (
-                  <p className="pm-atualizando">Atualizando...</p>
-                )}
+                {carregandoNotificacoes &&
+                  notificacoes.length > 0 && (
+                    <p className="painel-mobile-atualizando-notificacoes">
+                      Atualizando...
+                    </p>
+                  )}
               </section>
             )}
           </div>
 
           <button
+            className="painel-mobile-botao-perfil"
             type="button"
-            className="pm-perfil"
             onClick={onAbrirPerfil}
+            title="Meu perfil"
             aria-label="Abrir meu perfil"
           >
             {usuario?.fotoPerfil ? (
-              <img src={usuario.fotoPerfil} alt="Foto de perfil" />
+              <img
+                src={usuario.fotoPerfil}
+                alt="Foto de perfil"
+              />
             ) : (
               <span>
                 {usuario?.nome?.charAt(0).toUpperCase() || "U"}
               </span>
             )}
           </button>
+
+          <button
+            className="painel-mobile-botao-sair"
+            type="button"
+            onClick={onSair}
+          >
+            Sair
+          </button>
         </div>
       </header>
 
-      <section className="pm-boas-vindas">
-        <span className="pm-etiqueta">SEU ESPAÇO DE APRENDIZAGEM</span>
-        <h1>Olá, {usuario?.nome ?? "Estudante"}!</h1>
-        <p>
-          Aprenda com outras pessoas, compartilhe conhecimentos e avance
-          nos seus estudos.
-        </p>
-      </section>
-
       {erroDisciplinas && (
-        <p className="pm-mensagem-erro" role="alert">
-          {erroDisciplinas}
-        </p>
+        <section className="painel-mobile-secao">
+          <p className="painel-mobile-mensagem-erro" role="alert">
+            {erroDisciplinas}
+          </p>
+        </section>
       )}
 
-      <section className="pm-secao">
-        <div className="pm-titulo-secao">
+      <section className="painel-mobile-secao">
+        <div className="painel-mobile-titulo-secao">
           <h2>Seu progresso</h2>
           <p>Veja como está seu espaço de aprendizagem.</p>
         </div>
 
-        <div className="pm-resumo">
-          <article className="pm-card-resumo">
-            <span>
+        <div className="painel-mobile-resumo">
+          <article className="painel-mobile-cartao-resumo">
+            <span className="painel-mobile-resumo-numero">
               {carregandoDisciplinas ? "…" : totalDisciplinas}
             </span>
-            <p>Disciplinas cadastradas</p>
+
+            <span className="painel-mobile-resumo-texto">
+              Disciplinas cadastradas
+            </span>
           </article>
 
-          <article className="pm-card-resumo">
-            <span>
-              {carregandoDisciplinas ? "…" : disciplinasQuePrecisa.length}
+          <article className="painel-mobile-cartao-resumo">
+            <span className="painel-mobile-resumo-numero">
+              {carregandoDisciplinas
+                ? "…"
+                : disciplinasQuePrecisa.length}
             </span>
-            <p>Quero aprender</p>
+
+            <span className="painel-mobile-resumo-texto">
+              Quero aprender
+            </span>
           </article>
 
-          <article className="pm-card-resumo">
-            <span>
-              {carregandoDisciplinas ? "…" : disciplinasQueOferece.length}
+          <article className="painel-mobile-cartao-resumo">
+            <span className="painel-mobile-resumo-numero">
+              {carregandoDisciplinas
+                ? "…"
+                : disciplinasQueOferece.length}
             </span>
-            <p>Posso ensinar</p>
+
+            <span className="painel-mobile-resumo-texto">
+              Posso ensinar
+            </span>
           </article>
         </div>
       </section>
 
-      <section className="pm-secao">
-        <div className="pm-titulo-secao">
+      <section className="painel-mobile-secao">
+        <div className="painel-mobile-titulo-secao">
           <h2>Por onde começar?</h2>
           <p>
             Encontre alguém para estudar com você ou organize suas matérias.
           </p>
         </div>
 
-        <article className="pm-card-destaque">
-          <span className="pm-card-etiqueta">PRÓXIMO PASSO</span>
+        <article className="painel-mobile-cartao-destaque">
+          <span className="painel-mobile-etiqueta">
+            PRÓXIMO PASSO
+          </span>
+
           <h3>Encontre estudantes para aprender junto</h3>
+
           <p>
-            Descubra pessoas que podem ajudar nas matérias que você quer
-            aprender e compartilhe o que sabe.
+            Descubra pessoas que podem ajudar nas matérias que você
+            quer aprender e encontre oportunidades para compartilhar
+            o que sabe.
           </p>
-          <button type="button" onClick={onAbrirEstudantes}>
+
+          <button
+            className="painel-mobile-botao-principal"
+            type="button"
+            onClick={onAbrirEstudantes}
+          >
             Encontrar estudantes
+            <span aria-hidden="true">→</span>
           </button>
         </article>
       </section>
 
-      <section className="pm-secao">
-        <div className="pm-titulo-secao">
+      <section className="painel-mobile-secao">
+        <div className="painel-mobile-titulo-secao">
           <h2>Seu ambiente de estudo</h2>
-          <p>Acesse suas ferramentas de aprendizagem.</p>
+          <p>
+            Acesse tudo o que precisa sem se perder entre as funcionalidades.
+          </p>
         </div>
 
-        <div className="pm-lista-acoes">
-          <article className="pm-card-acao">
+        <div className="painel-mobile-lista-funcionalidades">
+          <article className="painel-mobile-cartao-funcionalidade">
             <div>
+              <span className="painel-mobile-icone-funcionalidade">
+                📚
+              </span>
+
               <h3>Minhas disciplinas</h3>
+
               <p>
-                Organize as matérias que quer aprender e aquelas em que
-                pode ajudar outros estudantes.
+                Organize as matérias que quer aprender e aquelas
+                em que pode ajudar outros estudantes.
               </p>
             </div>
-            <button type="button" onClick={onAbrirDisciplinas}>
+
+            <button
+              className="painel-mobile-botao-principal"
+              type="button"
+              onClick={onAbrirDisciplinas}
+            >
               {totalDisciplinas > 0
                 ? "Gerenciar disciplinas"
                 : "Cadastrar disciplinas"}
+              <span aria-hidden="true">→</span>
             </button>
           </article>
 
-          <article className="pm-card-acao">
+          <article className="painel-mobile-cartao-funcionalidade">
             <div>
+              <span className="painel-mobile-icone-funcionalidade">
+                📝
+              </span>
+
               <h3>Pedidos de ajuda</h3>
-              <p>Consulte e acompanhe suas solicitações de ajuda.</p>
+
+              <p>
+                Consulte e acompanhe suas solicitações de ajuda.
+              </p>
             </div>
-            <button type="button" onClick={onAbrirSolicitacoes}>
+
+            <button
+              className="painel-mobile-botao-principal"
+              type="button"
+              onClick={onAbrirSolicitacoes}
+            >
               Acessar pedidos
+              <span aria-hidden="true">→</span>
             </button>
           </article>
 
-          <article className="pm-card-acao">
+          <article className="painel-mobile-cartao-funcionalidade">
             <div>
+              <span className="painel-mobile-icone-funcionalidade">
+                💬
+              </span>
+
               <h3>Mensagens</h3>
+
               <p>
-                Acesse suas conversas e combine como estudar juntos.
+                Acesse suas conversas com estudantes e combine
+                como estudar juntos.
               </p>
             </div>
-            <button type="button" onClick={onAbrirChat}>
+
+            <button
+              className="painel-mobile-botao-principal"
+              type="button"
+              onClick={onAbrirChat}
+            >
               Abrir conversas
+              <span aria-hidden="true">→</span>
             </button>
           </article>
 
-          <article className="pm-card-acao">
+          <article className="painel-mobile-cartao-funcionalidade">
             <div>
+              <span className="painel-mobile-icone-funcionalidade">
+                ⭐
+              </span>
+
               <h3>Avaliações</h3>
+
               <p>
-                Consulte as avaliações recebidas e avalie os atendimentos
-                concluídos.
+                Consulte as avaliações que recebeu e avalie os atendimentos
+                que foram concluídos.
               </p>
             </div>
-            <button type="button" onClick={onAbrirAvaliacoes}>
+
+            <button
+              className="painel-mobile-botao-principal"
+              type="button"
+              onClick={onAbrirAvaliacoes}
+            >
               Acessar avaliações
+              <span aria-hidden="true">→</span>
             </button>
           </article>
         </div>
       </section>
-
-      <button
-        type="button"
-        className="pm-sair"
-        onClick={onSair}
-      >
-        Sair da conta
-      </button>
     </main>
   );
 }
+
+export default PainelAlunoMobile;

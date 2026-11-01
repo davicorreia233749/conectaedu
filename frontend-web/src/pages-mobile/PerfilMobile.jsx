@@ -1,48 +1,141 @@
 
+import { useEffect, useState } from "react";
+import { apiUrl } from "../services/api.js";
 import "../styles-mobile/perfilMobile.css";
 
 export default function PerfilMobile({
   usuario,
-  formulario,
-  atualizarCampo,
-  salvarPerfil,
-  carregando,
-  mensagem,
-  erro,
   onInicio,
-  onSair
+  onSair,
+  onUsuarioAtualizado
 }) {
+  const [formulario, setFormulario] = useState({
+    telefone: "",
+    instituicao: "",
+    curso: "",
+    fotoPerfil: "",
+    biografia: ""
+  });
+
+  const [carregando, setCarregando] = useState(false);
+  const [mensagem, setMensagem] = useState("");
+  const [erro, setErro] = useState("");
+
+  useEffect(() => {
+    setFormulario({
+      telefone: usuario?.telefone || "",
+      instituicao: usuario?.instituicao || "",
+      curso: usuario?.curso || "",
+      fotoPerfil: usuario?.fotoPerfil || "",
+      biografia: usuario?.biografia || ""
+    });
+  }, [usuario]);
+
+  function atualizarCampo(event) {
+    const { name, value } = event.target;
+
+    setFormulario((anterior) => ({
+      ...anterior,
+      [name]: value
+    }));
+
+    setMensagem("");
+    setErro("");
+  }
+
+  async function salvarPerfil(event) {
+    event.preventDefault();
+
+    if (carregando) return;
+
+    if (!usuario?.id) {
+      setErro("Não foi possível identificar o usuário.");
+      return;
+    }
+
+    setCarregando(true);
+    setMensagem("");
+    setErro("");
+
+    try {
+      const resposta = await fetch(
+        apiUrl(`/api/usuarios/${usuario.id}/perfil`),
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(formulario)
+        }
+      );
+
+      const dados = await resposta.json().catch(() => null);
+
+      if (!resposta.ok) {
+        throw new Error(
+          dados?.mensagem ||
+          dados?.message ||
+          dados?.erro ||
+          `Erro ao atualizar perfil (${resposta.status}).`
+        );
+      }
+
+      onUsuarioAtualizado?.(dados);
+      setMensagem("Perfil atualizado com sucesso!");
+
+    } catch (erro) {
+      console.error("Erro ao atualizar perfil:", erro);
+      setErro(erro.message || "Não foi possível atualizar o perfil.");
+
+    } finally {
+      setCarregando(false);
+    }
+  }
+
   return (
-    <main className="perfil-mobile">
-      <header className="pmf-cabecalho">
-        <button type="button" onClick={onInicio}>
-          <span>‹</span>
-          Início
-        </button>
+    <main className="perfil-mobile-container">
+      <header className="perfil-mobile-header">
+        <div className="perfil-mobile-header-titulo">
+          <span> CONECTA EDU </span>
+          <h1>Meu perfil</h1>
+        </div>
 
-        <span className="pmf-marca">ConectaEdu</span>
+        <div className="perfil-mobile-header-acoes">
+          <button
+            type="button"
+            className="perfil-mobile-voltar"
+            onClick={onInicio}
+          >
+            ← Início
+          </button>
 
-        <button type="button" onClick={onSair}>
-          Sair
-        </button>
+          <button
+            type="button"
+            className="perfil-mobile-sair"
+            onClick={onSair}
+          >
+            Sair
+          </button>
+        </div>
       </header>
 
-      <section className="pmf-conteudo">
-        <div className="pmf-titulo">
-          <span className="pmf-etiqueta">MINHA CONTA</span>
-          <h1>Meu perfil</h1>
+      <section className="perfil-mobile-conteudo">
+        <div className="perfil-mobile-introducao">
+          <h2>Suas informações</h2>
           <p>
-            Mantenha suas informações atualizadas para
-            facilitar a conexão com outros estudantes.
+            Visualize e atualize suas informações pessoais.
           </p>
         </div>
 
-        <section className="pmf-identificacao">
-          <div className="pmf-avatar">
+        <div className="perfil-mobile-identificacao">
+          <div className="perfil-mobile-avatar">
             {formulario.fotoPerfil ? (
               <img
                 src={formulario.fotoPerfil}
                 alt="Foto de perfil"
+                onError={(event) => {
+                  event.currentTarget.style.display = "none";
+                }}
               />
             ) : (
               <span>
@@ -51,25 +144,23 @@ export default function PerfilMobile({
             )}
           </div>
 
-          <div className="pmf-dados-usuario">
-            <h2>{usuario?.nome || "Estudante"}</h2>
-            <p>{usuario?.email || ""}</p>
+          <div className="perfil-mobile-dados-usuario">
+            <h3>{usuario?.nome || "Usuário"}</h3>
+            <p>{usuario?.email || "E-mail não informado"}</p>
           </div>
-        </section>
+        </div>
 
         <form
-          className="pmf-formulario"
+          className="perfil-mobile-formulario"
           onSubmit={salvarPerfil}
         >
-          <div className="pmf-formulario-titulo">
-            <h2>Informações pessoais</h2>
-            <p>Edite os campos que deseja atualizar.</p>
-          </div>
+          <div className="perfil-mobile-campo">
+            <label htmlFor="perfil-mobile-telefone">
+              Telefone
+            </label>
 
-          <div className="pmf-campo">
-            <label htmlFor="pmf-telefone">Telefone</label>
             <input
-              id="pmf-telefone"
+              id="perfil-mobile-telefone"
               name="telefone"
               type="tel"
               maxLength={20}
@@ -79,10 +170,13 @@ export default function PerfilMobile({
             />
           </div>
 
-          <div className="pmf-campo">
-            <label htmlFor="pmf-instituicao">Instituição</label>
+          <div className="perfil-mobile-campo">
+            <label htmlFor="perfil-mobile-instituicao">
+              Instituição
+            </label>
+
             <input
-              id="pmf-instituicao"
+              id="perfil-mobile-instituicao"
               name="instituicao"
               type="text"
               maxLength={150}
@@ -92,10 +186,13 @@ export default function PerfilMobile({
             />
           </div>
 
-          <div className="pmf-campo">
-            <label htmlFor="pmf-curso">Curso</label>
+          <div className="perfil-mobile-campo">
+            <label htmlFor="perfil-mobile-curso">
+              Curso
+            </label>
+
             <input
-              id="pmf-curso"
+              id="perfil-mobile-curso"
               name="curso"
               type="text"
               maxLength={120}
@@ -105,12 +202,13 @@ export default function PerfilMobile({
             />
           </div>
 
-          <div className="pmf-campo">
-            <label htmlFor="pmf-fotoPerfil">
+          <div className="perfil-mobile-campo">
+            <label htmlFor="perfil-mobile-foto">
               Foto de perfil (URL)
             </label>
+
             <input
-              id="pmf-fotoPerfil"
+              id="perfil-mobile-foto"
               name="fotoPerfil"
               type="url"
               maxLength={255}
@@ -120,10 +218,13 @@ export default function PerfilMobile({
             />
           </div>
 
-          <div className="pmf-campo">
-            <label htmlFor="pmf-biografia">Biografia</label>
+          <div className="perfil-mobile-campo">
+            <label htmlFor="perfil-mobile-biografia">
+              Biografia
+            </label>
+
             <textarea
-              id="pmf-biografia"
+              id="perfil-mobile-biografia"
               name="biografia"
               rows={5}
               value={formulario.biografia}
@@ -133,19 +234,25 @@ export default function PerfilMobile({
           </div>
 
           {mensagem && (
-            <p className="pmf-mensagem pmf-sucesso" role="status">
+            <p
+              className="perfil-mobile-sucesso"
+              role="status"
+            >
               {mensagem}
             </p>
           )}
 
           {erro && (
-            <p className="pmf-mensagem pmf-erro" role="alert">
+            <p
+              className="perfil-mobile-erro"
+              role="alert"
+            >
               {erro}
             </p>
           )}
 
           <button
-            className="pmf-salvar"
+            className="perfil-mobile-salvar"
             type="submit"
             disabled={carregando}
           >

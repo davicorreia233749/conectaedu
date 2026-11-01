@@ -1,50 +1,483 @@
-
+import { useEffect, useState } from "react";
 import "../styles-mobile/disciplinasMobile.css";
+import { apiUrl } from "../services/api.js";
 
 function CadastroDisciplinaMobile({
   usuario,
   disciplinas = [],
   carregandoDisciplinas,
   erroDisciplinas,
-  secao,
-  setSecao,
-  catalogo,
-  carregandoCatalogo,
-  disciplinaId,
-  setDisciplinaId,
-  tipo,
-  setTipo,
-  nivel,
-  setNivel,
-  descricao,
-  setDescricao,
-  editandoId,
-  tipoEdicao,
-  setTipoEdicao,
-  nivelEdicao,
-  setNivelEdicao,
-  descricaoEdicao,
-  setDescricaoEdicao,
-  salvando,
-  mensagem,
-  erro,
-  setErro,
-  setMensagem,
-  cadastrarDisciplina,
-  voltarSecao,
-  iniciarEdicao,
-  salvarEdicao,
-  alterarAtendimento,
-  removerDisciplina,
   onAtualizar,
   onInicio,
   onAbrirEstudantes,
   onSair,
-  rotuloNivel,
-  obterIdVinculo,
-  obterNomeDisciplina,
-  obterIdDisciplina,
 }) {
+  const [secao, setSecao] = useState("inicio");
+
+  const [catalogo, setCatalogo] = useState([]);
+  const [carregandoCatalogo, setCarregandoCatalogo] = useState(true);
+  const [disciplinaId, setDisciplinaId] = useState("");
+  const [tipo, setTipo] = useState("");
+  const [nivel, setNivel] = useState("");
+  const [descricao, setDescricao] = useState("");
+
+  const [editandoId, setEditandoId] = useState(null);
+  const [tipoEdicao, setTipoEdicao] = useState("");
+  const [nivelEdicao, setNivelEdicao] = useState("");
+  const [descricaoEdicao, setDescricaoEdicao] = useState("");
+
+  const [salvando, setSalvando] = useState(false);
+  const [mensagem, setMensagem] = useState("");
+  const [erro, setErro] = useState("");
+
+  useEffect(() => {
+    let cancelado = false;
+
+    async function carregarCatalogo() {
+      try {
+        setCarregandoCatalogo(true);
+
+        const resposta = await fetch(apiUrl("/api/disciplinas"));
+
+        if (!resposta.ok) {
+          throw new Error("Não foi possível carregar as disciplinas.");
+        }
+
+        const dados = await resposta.json();
+
+        if (!Array.isArray(dados)) {
+          throw new Error("O catálogo retornou um formato inesperado.");
+        }
+
+        if (!cancelado) {
+          setCatalogo(dados);
+        }
+      } catch (error) {
+        if (!cancelado) {
+          setErro(error.message || "Erro ao carregar as disciplinas.");
+        }
+      } finally {
+        if (!cancelado) {
+          setCarregandoCatalogo(false);
+        }
+      }
+    }
+
+    carregarCatalogo();
+
+    return () => {
+      cancelado = true;
+    };
+  }, []);
+
+  function voltarSecao() {
+    setSecao("inicio");
+    setErro("");
+    setMensagem("");
+    setEditandoId(null);
+  }
+
+  function rotuloNivel(valor) {
+    const niveis = {
+      BASICO: "Básico",
+      INTERMEDIARIO: "Intermediário",
+      AVANCADO: "Avançado",
+    };
+
+    return niveis[valor] ?? valor ?? "Não informado";
+  }
+
+  function obterIdVinculo(item) {
+    return item.idVinculo ?? item.id;
+  }
+
+  function obterNomeDisciplina(item) {
+    return item.nome ?? item.disciplina?.nome ?? "Disciplina";
+  }
+
+  function obterIdDisciplina(item) {
+    return item.disciplinaId ?? item.disciplina?.id ?? item.idDisciplina;
+  }
+
+  async function atualizarLista() {
+    if (onAtualizar) {
+      await onAtualizar();
+    }
+  }
+
+  async function cadastrarDisciplina(event) {
+    event.preventDefault();
+    setMensagem("");
+    setErro("");
+
+    if (!usuario?.id) {
+      setErro("Não foi possível identificar o usuário. Entre novamente.");
+      return;
+    }
+
+    if (!disciplinaId || !tipo || !nivel) {
+      setErro("Preencha todos os campos obrigatórios.");
+      return;
+    }
+
+    const duplicada = disciplinas.some(
+      (item) =>
+        Number(obterIdDisciplina(item)) === Number(disciplinaId) &&
+        item.tipo === tipo
+    );
+
+    if (duplicada) {
+      setErro("Você já cadastrou essa disciplina com esse tipo.");
+      return;
+    }
+
+    try {
+      setSalvando(true);
+
+      const resposta = await fetch(apiUrl("/api/usuario-disciplinas"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          usuario: { id: usuario.id },
+          disciplina: { id: Number(disciplinaId) },
+          tipo,
+          nivel,
+          descricaoExperiencia: descricao.trim(),
+        }),
+      });
+
+      if (!resposta.ok) {
+        const texto = await resposta.text();
+
+        throw new Error(
+          texto ||
+            `Não foi possível cadastrar a disciplina (erro ${resposta.status}).`
+        );
+      }
+
+      setMensagem("Disciplina cadastrada com sucesso!");
+      setDisciplinaId("");
+      setTipo("");
+      setNivel("");
+      setDescricao("");
+
+      await atualizarLista();
+    } catch (error) {
+      setErro(error.message || "Erro ao cadastrar a disciplina.");
+    } finally {
+      setSalvando(false);
+    }
+  }
+
+  function iniciarEdicao(item) {
+    setEditandoId(obterIdVinculo(item));
+    setTipoEdicao(item.tipo || "");
+    setNivelEdicao(item.nivel || "");
+    setDescricaoEdicao(item.descricaoExperiencia || "");
+    setErro("");
+    setMensagem("");
+  }
+
+  async function salvarEdicao(event, item) {
+    event.preventDefault();
+    setErro("");
+    setMensagem("");
+
+    if (!tipoEdicao || !usuario?.id) {
+      setErro("Preencha os campos obrigatórios.");
+      return;
+    }
+
+    try {
+      setSalvando(true);
+
+      const resposta = await fetch(
+        apiUrl(`/api/usuario-disciplinas/${obterIdVinculo(item)}`),
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            usuario: { id: usuario.id },
+            tipo: tipoEdicao,
+            nivel: nivelEdicao || null,
+            descricaoExperiencia: descricaoEdicao.trim(),
+          }),
+        }
+      );
+
+      if (!resposta.ok) {
+        const texto = await resposta.text();
+        throw new Error(
+          texto || `Erro ao atualizar disciplina (${resposta.status}).`
+        );
+      }
+
+      setEditandoId(null);
+      setMensagem("Disciplina atualizada com sucesso!");
+
+      await atualizarLista();
+    } catch (error) {
+      setErro(error.message || "Não foi possível atualizar a disciplina.");
+    } finally {
+      setSalvando(false);
+    }
+  }
+
+  async function alterarAtendimento(item) {
+    setErro("");
+    setMensagem("");
+
+    const ativo = !Boolean(item.atendimentoAtivo);
+
+    try {
+      setSalvando(true);
+
+      const resposta = await fetch(
+        apiUrl(
+          `/api/usuario-disciplinas/${obterIdVinculo(item)}/atendimento?usuarioId=${usuario.id}&ativo=${ativo}`
+        ),
+        {
+          method: "PATCH",
+        }
+      );
+
+      if (!resposta.ok) {
+        const texto = await resposta.text();
+        throw new Error(
+          texto || `Erro ao alterar atendimento (${resposta.status}).`
+        );
+      }
+
+      setMensagem(
+        ativo
+          ? "Atendimento reativado com sucesso!"
+          : "Atendimento desativado com sucesso!"
+      );
+
+      await atualizarLista();
+    } catch (error) {
+      setErro(error.message || "Não foi possível alterar o atendimento.");
+    } finally {
+      setSalvando(false);
+    }
+  }
+
+  async function removerDisciplina(item) {
+    const confirmar = window.confirm(
+      `Deseja realmente remover ${obterNomeDisciplina(item)} da sua lista?`
+    );
+
+    if (!confirmar) return;
+
+    setErro("");
+    setMensagem("");
+
+    try {
+      setSalvando(true);
+
+      const resposta = await fetch(
+        apiUrl(
+          `/api/usuario-disciplinas/${obterIdVinculo(item)}?usuarioId=${usuario.id}`
+        ),
+        {
+          method: "DELETE",
+        }
+      );
+
+      if (!resposta.ok) {
+        const texto = await resposta.text();
+        throw new Error(
+          texto || `Erro ao remover disciplina (${resposta.status}).`
+        );
+      }
+
+      if (editandoId === obterIdVinculo(item)) {
+        setEditandoId(null);
+      }
+
+      setMensagem("Disciplina removida da sua lista.");
+
+      await atualizarLista();
+    } catch (error) {
+      setErro(error.message || "Não foi possível remover a disciplina.");
+    } finally {
+      setSalvando(false);
+    }
+  }
+
+  function renderizarLista(lista, textoVazio, precisaAjuda = false) {
+    if (carregandoDisciplinas) {
+      return (
+        <p className="disc-mobile-vazio">Carregando disciplinas...</p>
+      );
+    }
+
+    if (lista.length === 0) {
+      return <p className="disc-mobile-vazio">{textoVazio}</p>;
+    }
+
+    return (
+      <div className="disc-mobile-lista">
+        {lista.map((item) => {
+          const idVinculo = obterIdVinculo(item);
+          const editando = editandoId === idVinculo;
+          const atendimentoAtivo = item.atendimentoAtivo !== false;
+
+          return (
+            <article
+              className="disc-mobile-card"
+              key={idVinculo ?? `${obterIdDisciplina(item)}-${item.tipo}`}
+            >
+              <div className="disc-mobile-card-conteudo">
+                <h3>{obterNomeDisciplina(item)}</h3>
+
+                <p className="disc-mobile-detalhe">
+                  Nível: {rotuloNivel(item.nivel)}
+                </p>
+
+                {item.descricaoExperiencia && (
+                  <p className="disc-mobile-descricao">
+                    {item.descricaoExperiencia}
+                  </p>
+                )}
+
+                {!precisaAjuda && (
+                  <p className="disc-mobile-detalhe">
+                    Atendimento:{" "}
+                    <strong>
+                      {atendimentoAtivo ? "Ativo" : "Desativado"}
+                    </strong>
+                  </p>
+                )}
+
+                {editando ? (
+                  <form
+                    className="disc-mobile-formulario"
+                    onSubmit={(event) => salvarEdicao(event, item)}
+                  >
+                    <div className="disc-mobile-campo">
+                      <label>Tipo de vínculo</label>
+                      <select
+                        value={tipoEdicao}
+                        onChange={(event) =>
+                          setTipoEdicao(event.target.value)
+                        }
+                        required
+                        disabled={salvando}
+                      >
+                        <option value="PRECISA_AJUDA">
+                          Quero aprender
+                        </option>
+                        <option value="OFERECE_AJUDA">
+                          Posso ensinar
+                        </option>
+                      </select>
+                    </div>
+
+                    <div className="disc-mobile-campo">
+                      <label>Nível de conhecimento</label>
+                      <select
+                        value={nivelEdicao}
+                        onChange={(event) =>
+                          setNivelEdicao(event.target.value)
+                        }
+                        disabled={salvando}
+                      >
+                        <option value="">Selecione o nível</option>
+                        <option value="BASICO">Básico</option>
+                        <option value="INTERMEDIARIO">
+                          Intermediário
+                        </option>
+                        <option value="AVANCADO">Avançado</option>
+                      </select>
+                    </div>
+
+                    <div className="disc-mobile-campo">
+                      <label>Descrição</label>
+                      <textarea
+                        rows={4}
+                        value={descricaoEdicao}
+                        onChange={(event) =>
+                          setDescricaoEdicao(event.target.value)
+                        }
+                        placeholder="Conte sobre sua experiência ou suas dúvidas."
+                        disabled={salvando}
+                      />
+                    </div>
+
+                    <button
+                      className="disc-mobile-botao disc-mobile-botao-principal"
+                      type="submit"
+                      disabled={salvando}
+                    >
+                      {salvando ? "Salvando..." : "Salvar alterações"}
+                    </button>
+
+                    <button
+                      className="disc-mobile-botao disc-mobile-botao-secundario"
+                      type="button"
+                      onClick={() => setEditandoId(null)}
+                      disabled={salvando}
+                    >
+                      Cancelar
+                    </button>
+                  </form>
+                ) : (
+                  <>
+                    {precisaAjuda && (
+                      <button
+                        className="disc-mobile-botao disc-mobile-botao-principal"
+                        type="button"
+                        onClick={() => onAbrirEstudantes?.(item)}
+                      >
+                        Procurar estudantes disponíveis
+                      </button>
+                    )}
+
+                    <div className="disc-mobile-acoes">
+                      <button
+                        className="disc-mobile-botao disc-mobile-botao-secundario"
+                        type="button"
+                        onClick={() => iniciarEdicao(item)}
+                        disabled={salvando}
+                      >
+                        Editar
+                      </button>
+
+                      {!precisaAjuda && (
+                        <button
+                          className="disc-mobile-botao disc-mobile-botao-secundario"
+                          type="button"
+                          onClick={() => alterarAtendimento(item)}
+                          disabled={salvando}
+                        >
+                          {atendimentoAtivo
+                            ? "Desativar atendimento"
+                            : "Reativar atendimento"}
+                        </button>
+                      )}
+
+                      <button
+                        className="disc-mobile-botao disc-mobile-botao-remover"
+                        type="button"
+                        onClick={() => removerDisciplina(item)}
+                        disabled={salvando}
+                      >
+                        Remover
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    );
+  }
+
   const precisoAprender = disciplinas.filter(
     (item) => item.tipo === "PRECISA_AJUDA"
   );
@@ -53,188 +486,20 @@ function CadastroDisciplinaMobile({
     (item) => item.tipo === "OFERECE_AJUDA"
   );
 
-  async function abrirGerenciamento() {
-    setSecao("gerenciar");
-    setErro("");
-    setMensagem("");
-
-    if (onAtualizar) {
-      await onAtualizar();
-    }
-  }
-
-  function abrirCadastro() {
-    setSecao("cadastrar");
-    setErro("");
-    setMensagem("");
-  }
-
-  function renderizarLista(lista, textoVazio, precisaAjuda = false) {
-    if (carregandoDisciplinas) {
-      return <p className="cdm-vazio">Carregando disciplinas...</p>;
-    }
-
-    if (lista.length === 0) {
-      return <p className="cdm-vazio">{textoVazio}</p>;
-    }
-
-    return (
-      <div className="cdm-lista">
-        {lista.map((item) => {
-          const idVinculo = obterIdVinculo(item);
-          const editando = editandoId === idVinculo;
-          const atendimentoAtivo = item.atendimentoAtivo !== false;
-
-          return (
-            <article
-              className="cdm-disciplina"
-              key={idVinculo ?? `${obterIdDisciplina(item)}-${item.tipo}`}
-            >
-              <div className="cdm-disciplina-topo">
-                <h3>{obterNomeDisciplina(item)}</h3>
-                {!precisaAjuda && (
-                  <span
-                    className={`cdm-status ${
-                      atendimentoAtivo ? "ativo" : "inativo"
-                    }`}
-                  >
-                    {atendimentoAtivo ? "Ativo" : "Desativado"}
-                  </span>
-                )}
-              </div>
-
-              <p className="cdm-nivel">
-                Nível: {rotuloNivel(item.nivel)}
-              </p>
-
-              {item.descricaoExperiencia && (
-                <p className="cdm-descricao">
-                  {item.descricaoExperiencia}
-                </p>
-              )}
-
-              {editando ? (
-                <form
-                  className="cdm-formulario"
-                  onSubmit={(event) => salvarEdicao(event, item)}
-                >
-                  <label>
-                    Tipo de vínculo
-                    <select
-                      value={tipoEdicao}
-                      onChange={(event) => setTipoEdicao(event.target.value)}
-                      required
-                      disabled={salvando}
-                    >
-                      <option value="PRECISA_AJUDA">Quero aprender</option>
-                      <option value="OFERECE_AJUDA">Posso ensinar</option>
-                    </select>
-                  </label>
-
-                  <label>
-                    Nível de conhecimento
-                    <select
-                      value={nivelEdicao}
-                      onChange={(event) => setNivelEdicao(event.target.value)}
-                      disabled={salvando}
-                    >
-                      <option value="">Selecione o nível</option>
-                      <option value="BASICO">Básico</option>
-                      <option value="INTERMEDIARIO">Intermediário</option>
-                      <option value="AVANCADO">Avançado</option>
-                    </select>
-                  </label>
-
-                  <label>
-                    Descrição
-                    <textarea
-                      rows={4}
-                      value={descricaoEdicao}
-                      onChange={(event) =>
-                        setDescricaoEdicao(event.target.value)
-                      }
-                      placeholder="Conte sobre sua experiência ou suas dúvidas."
-                      disabled={salvando}
-                    />
-                  </label>
-
-                  <button className="cdm-botao principal" disabled={salvando}>
-                    {salvando ? "Salvando..." : "Salvar alterações"}
-                  </button>
-
-                  <button
-                    className="cdm-botao secundario"
-                    type="button"
-                    onClick={() => setSecao("gerenciar") || setErro("")}
-                    disabled={salvando}
-                  >
-                    Cancelar
-                  </button>
-                </form>
-              ) : (
-                <div className="cdm-acoes">
-                  {precisaAjuda && (
-                    <button
-                      className="cdm-botao principal"
-                      type="button"
-                      onClick={() => onAbrirEstudantes?.(item)}
-                    >
-                      Procurar estudantes disponíveis
-                    </button>
-                  )}
-
-                  <button
-                    className="cdm-botao secundario"
-                    type="button"
-                    onClick={() => iniciarEdicao(item)}
-                    disabled={salvando}
-                  >
-                    Editar
-                  </button>
-
-                  {!precisaAjuda && (
-                    <button
-                      className="cdm-botao secundario"
-                      type="button"
-                      onClick={() => alterarAtendimento(item)}
-                      disabled={salvando}
-                    >
-                      {atendimentoAtivo
-                        ? "Desativar atendimento"
-                        : "Reativar atendimento"}
-                    </button>
-                  )}
-
-                  <button
-                    className="cdm-botao perigo"
-                    type="button"
-                    onClick={() => removerDisciplina(item)}
-                    disabled={salvando}
-                  >
-                    Remover
-                  </button>
-                </div>
-              )}
-            </article>
-          );
-        })}
-      </div>
-    );
-  }
-
   return (
-    <main className="cadastro-disciplina-mobile">
-      <header className="cdm-cabecalho">
+    <main className="disc-mobile">
+      <header className="disc-mobile-cabecalho">
         <div>
-          <span className="cdm-marca">CONECTA EDU</span>
+          <span className="disc-mobile-etiqueta">CONECTA EDU</span>
           <h1>Minhas disciplinas</h1>
           <p>
-            Organize as matérias que deseja aprender e aquelas que pode ensinar.
+            Organize as matérias que deseja aprender e aquelas que pode
+            ensinar.
           </p>
         </div>
 
         <button
-          className="cdm-sair"
+          className="disc-mobile-sair"
           type="button"
           onClick={onSair}
         >
@@ -243,13 +508,13 @@ function CadastroDisciplinaMobile({
       </header>
 
       {mensagem && (
-        <p className="cdm-alerta sucesso" role="status">
+        <p className="disc-mobile-mensagem disc-mobile-sucesso" role="status">
           {mensagem}
         </p>
       )}
 
       {erro && (
-        <p className="cdm-alerta erro" role="alert">
+        <p className="disc-mobile-mensagem disc-mobile-erro" role="alert">
           {erro}
         </p>
       )}
@@ -257,57 +522,78 @@ function CadastroDisciplinaMobile({
       {secao === "inicio" && (
         <>
           <button
-            className="cdm-voltar"
+            className="disc-mobile-botao disc-mobile-botao-voltar"
             type="button"
             onClick={onInicio}
           >
             ← Voltar ao painel
           </button>
 
-          <section className="cdm-secao">
-            <div className="cdm-titulo-secao">
+          <section className="disc-mobile-secao">
+            <div className="disc-mobile-titulo-secao">
               <h2>Por onde deseja começar?</h2>
               <p>Escolha o que deseja fazer em suas disciplinas.</p>
             </div>
 
-            <article className="cdm-opcao">
-              <div className="cdm-icone">＋</div>
-              <h3>Cadastrar disciplinas</h3>
-              <p>
-                Adicione matérias e informe se deseja aprender ou ajudar outros
-                estudantes.
-              </p>
-              <button
-                className="cdm-botao principal"
-                type="button"
-                onClick={abrirCadastro}
-              >
-                Cadastrar disciplinas
-              </button>
-            </article>
+            <div className="disc-mobile-lista">
+              <article className="disc-mobile-card disc-mobile-opcao">
+                <div className="disc-mobile-card-conteudo">
+                  <span className="disc-mobile-icone" aria-hidden="true">
+                    +
+                  </span>
+                  <h3>Cadastrar disciplinas</h3>
+                  <p>
+                    Adicione novas matérias e informe se deseja aprender
+                    ou se pode ajudar outros estudantes.
+                  </p>
 
-            <article className="cdm-opcao">
-              <div className="cdm-icone">▤</div>
-              <h3>Quero aprender e posso ensinar</h3>
-              <p>
-                Consulte suas matérias cadastradas e procure estudantes que
-                possam ajudar você.
-              </p>
-              <button
-                className="cdm-botao principal"
-                type="button"
-                onClick={abrirGerenciamento}
-              >
-                Ver minhas disciplinas
-              </button>
-            </article>
+                  <button
+                    className="disc-mobile-botao disc-mobile-botao-principal"
+                    type="button"
+                    onClick={() => {
+                      setSecao("cadastrar");
+                      setErro("");
+                      setMensagem("");
+                    }}
+                  >
+                    Cadastrar disciplinas
+                  </button>
+                </div>
+              </article>
+
+              <article className="disc-mobile-card disc-mobile-opcao">
+                <div className="disc-mobile-card-conteudo">
+                  <span className="disc-mobile-icone" aria-hidden="true">
+                    ☷
+                  </span>
+                  <h3>Quero aprender e posso ensinar</h3>
+                  <p>
+                    Consulte suas matérias cadastradas e procure estudantes
+                    que possam ajudar você.
+                  </p>
+
+                  <button
+                    className="disc-mobile-botao disc-mobile-botao-principal"
+                    type="button"
+                    onClick={async () => {
+                      setSecao("gerenciar");
+                      setErro("");
+                      setMensagem("");
+                      await atualizarLista();
+                    }}
+                  >
+                    Ver minhas disciplinas
+                  </button>
+                </div>
+              </article>
+            </div>
           </section>
         </>
       )}
 
       {secao !== "inicio" && (
         <button
-          className="cdm-voltar"
+          className="disc-mobile-botao disc-mobile-botao-voltar"
           type="button"
           onClick={voltarSecao}
         >
@@ -316,16 +602,22 @@ function CadastroDisciplinaMobile({
       )}
 
       {secao === "cadastrar" && (
-        <section className="cdm-secao">
-          <div className="cdm-titulo-secao">
+        <section className="disc-mobile-secao">
+          <div className="disc-mobile-titulo-secao">
             <h2>Cadastrar disciplinas</h2>
-            <p>Escolha a matéria e indique como deseja participar.</p>
+            <p>
+              Escolha a matéria e indique se precisa ou pode oferecer ajuda.
+            </p>
           </div>
 
-          <form className="cdm-formulario" onSubmit={cadastrarDisciplina}>
-            <label>
-              Disciplina
+          <form
+            className="disc-mobile-formulario"
+            onSubmit={cadastrarDisciplina}
+          >
+            <div className="disc-mobile-campo">
+              <label htmlFor="disciplinaIdMobile">Disciplina</label>
               <select
+                id="disciplinaIdMobile"
                 value={disciplinaId}
                 onChange={(event) => setDisciplinaId(event.target.value)}
                 required
@@ -343,11 +635,12 @@ function CadastroDisciplinaMobile({
                   </option>
                 ))}
               </select>
-            </label>
+            </div>
 
-            <label>
-              O que você deseja?
+            <div className="disc-mobile-campo">
+              <label htmlFor="tipoMobile">O que você deseja?</label>
               <select
+                id="tipoMobile"
                 value={tipo}
                 onChange={(event) => setTipo(event.target.value)}
                 required
@@ -357,11 +650,12 @@ function CadastroDisciplinaMobile({
                 <option value="PRECISA_AJUDA">Quero aprender</option>
                 <option value="OFERECE_AJUDA">Posso ensinar</option>
               </select>
-            </label>
+            </div>
 
-            <label>
-              Nível de conhecimento
+            <div className="disc-mobile-campo">
+              <label htmlFor="nivelMobile">Nível de conhecimento</label>
               <select
+                id="nivelMobile"
                 value={nivel}
                 onChange={(event) => setNivel(event.target.value)}
                 required
@@ -372,21 +666,24 @@ function CadastroDisciplinaMobile({
                 <option value="INTERMEDIARIO">Intermediário</option>
                 <option value="AVANCADO">Avançado</option>
               </select>
-            </label>
+            </div>
 
-            <label>
-              Descrição (opcional)
+            <div className="disc-mobile-campo">
+              <label htmlFor="descricaoExperienciaMobile">
+                Descrição (opcional)
+              </label>
               <textarea
+                id="descricaoExperienciaMobile"
                 value={descricao}
                 onChange={(event) => setDescricao(event.target.value)}
                 placeholder="Conte sobre sua experiência ou suas dúvidas."
                 rows={4}
                 disabled={salvando}
               />
-            </label>
+            </div>
 
             <button
-              className="cdm-botao principal"
+              className="disc-mobile-botao disc-mobile-botao-principal"
               type="submit"
               disabled={salvando || carregandoCatalogo}
             >
@@ -398,14 +695,19 @@ function CadastroDisciplinaMobile({
 
       {secao === "gerenciar" && (
         <>
-          <section className="cdm-secao">
-            <div className="cdm-titulo-secao">
+          <section className="disc-mobile-secao">
+            <div className="disc-mobile-titulo-secao">
               <h2>Quero aprender</h2>
-              <p>Matérias em que você precisa de ajuda.</p>
+              <p>
+                Matérias em que você precisa de ajuda de outros estudantes.
+              </p>
             </div>
 
             {erroDisciplinas && (
-              <p className="cdm-alerta erro" role="alert">
+              <p
+                className="disc-mobile-mensagem disc-mobile-erro"
+                role="alert"
+              >
                 {erroDisciplinas}
               </p>
             )}
@@ -417,10 +719,12 @@ function CadastroDisciplinaMobile({
             )}
           </section>
 
-          <section className="cdm-secao">
-            <div className="cdm-titulo-secao">
+          <section className="disc-mobile-secao">
+            <div className="disc-mobile-titulo-secao">
               <h2>Posso ensinar</h2>
-              <p>Matérias em que você pode compartilhar conhecimento.</p>
+              <p>
+                Matérias em que você pode compartilhar seu conhecimento.
+              </p>
             </div>
 
             {renderizarLista(

@@ -1,109 +1,228 @@
-
+import { useCallback, useEffect, useMemo, useState } from "react";
 import "../styles-mobile/avaliacoesMobile.css";
+import { apiUrl } from "../services/api.js";
 
-export default function AvaliacoesMobile({
-  avaliacoes,
-  atendimentosParaAvaliar,
-  carregando,
-  enviando,
-  erro,
-  sucesso,
-  conexaoSelecionada,
-  nota,
-  comentario,
-  setConexaoSelecionada,
-  setNota,
-  setComentario,
-  carregarDados,
-  enviarAvaliacao,
-  dataLegivel,
-  onInicio,
-  onSair,
-}) {
+async function requisicao(url, opcoes = {}) {
+  const resposta = await fetch(apiUrl(url), {
+    ...opcoes,
+    headers: {
+      "Content-Type": "application/json",
+      ...opcoes.headers,
+    },
+  });
+
+  if (!resposta.ok) {
+    const mensagem = await resposta.text();
+    throw new Error(mensagem || `Erro HTTP ${resposta.status}`);
+  }
+
+  if (resposta.status === 204) return null;
+
+  const texto = await resposta.text();
+  return texto ? JSON.parse(texto) : null;
+}
+
+function dataLegivel(data) {
+  if (!data) return "Data não informada";
+
+  const valor = new Date(data);
+
+  return Number.isNaN(valor.getTime())
+    ? "Data não informada"
+    : valor.toLocaleDateString("pt-BR");
+}
+
+export default function AvaliacoesMobile({ usuario, onInicio, onSair }) {
+  const usuarioId = Number(usuario?.id);
+
+  const [avaliacoes, setAvaliacoes] = useState([]);
+  const [conexoes, setConexoes] = useState([]);
+  const [avaliacoesFeitas, setAvaliacoesFeitas] = useState([]);
+
+  const [carregando, setCarregando] = useState(true);
+  const [enviando, setEnviando] = useState(false);
+
+  const [erro, setErro] = useState("");
+  const [sucesso, setSucesso] = useState("");
+
+  const [conexaoSelecionada, setConexaoSelecionada] = useState(null);
+  const [nota, setNota] = useState("5");
+  const [comentario, setComentario] = useState("");
+
+  const carregarDados = useCallback(async () => {
+    if (!usuarioId) {
+      setErro("Não foi possível identificar o usuário conectado.");
+      setCarregando(false);
+      return;
+    }
+
+    setCarregando(true);
+    setErro("");
+
+    try {
+      const [recebidas, listaConexoes, feitas] = await Promise.all([
+        requisicao(`/api/avaliacoes/recebidas/${usuarioId}`),
+        requisicao(`/api/conexoes/participante/${usuarioId}`),
+        requisicao(`/api/avaliacoes/avaliador/${usuarioId}`),
+      ]);
+
+      setAvaliacoes(Array.isArray(recebidas) ? recebidas : []);
+      setConexoes(Array.isArray(listaConexoes) ? listaConexoes : []);
+      setAvaliacoesFeitas(Array.isArray(feitas) ? feitas : []);
+    } catch (e) {
+      console.error("Erro ao carregar avaliações:", e);
+      setErro(
+        "Não foi possível carregar as avaliações. Tente atualizar a página."
+      );
+    } finally {
+      setCarregando(false);
+    }
+  }, [usuarioId]);
+
+  useEffect(() => {
+    carregarDados();
+  }, [carregarDados]);
+
+  const atendimentosParaAvaliar = useMemo(() => {
+    return conexoes.filter((conexao) => {
+      const solicitanteId = Number(conexao.pedido?.usuario?.id);
+      const status = String(conexao.status || "").toUpperCase();
+
+      const jaAvaliou = avaliacoesFeitas.some(
+        (avaliacao) =>
+          Number(avaliacao.conexao?.id) === Number(conexao.id)
+      );
+
+      return (
+        solicitanteId === usuarioId &&
+        status === "CONCLUIDA" &&
+        !jaAvaliou
+      );
+    });
+  }, [conexoes, avaliacoesFeitas, usuarioId]);
+
+  async function enviarAvaliacao(e) {
+    e.preventDefault();
+
+    if (!conexaoSelecionada || enviando) return;
+
+    setErro("");
+    setSucesso("");
+    setEnviando(true);
+
+    try {
+      await requisicao("/api/avaliacoes", {
+        method: "POST",
+        body: JSON.stringify({
+          conexao: { id: conexaoSelecionada.id },
+          avaliador: { id: usuarioId },
+          nota: Number(nota),
+          comentario: comentario.trim(),
+        }),
+      });
+
+      setConexaoSelecionada(null);
+      setNota("5");
+      setComentario("");
+      setSucesso("Avaliação enviada com sucesso.");
+
+      await carregarDados();
+    } catch (e) {
+      console.error("Erro ao enviar avaliação:", e);
+      setErro(e.message || "Não foi possível enviar a avaliação.");
+    } finally {
+      setEnviando(false);
+    }
+  }
+
+  function fecharFormulario() {
+    if (!enviando) {
+      setConexaoSelecionada(null);
+    }
+  }
+
   return (
-    <main className="avaliacoes-mobile">
-      <header className="avm-header">
-        <div>
-          <span className="avm-etiqueta">CONECTA EDU</span>
-          <h1>Avaliações</h1>
-          <p>Acompanhe suas experiências de aprendizagem.</p>
+    <main className="avaliacao-mobile">
+      <header className="avaliacao-mobile-header">
+        <div className="avaliacao-mobile-topo">
+          <div className="avaliacao-mobile-titulo">
+            <span className="avaliacao-etiqueta">CONECTA EDU</span>
+            <h1>Avaliações</h1>
+            <p>
+              Consulte as avaliações recebidas e avalie os atendimentos que
+              você concluiu.
+            </p>
+          </div>
+
+          <button
+            className="avaliacao-mobile-atualizar"
+            type="button"
+            onClick={carregarDados}
+            disabled={carregando}
+            aria-label="Atualizar avaliações"
+          >
+            <span aria-hidden="true">↻</span>
+            {carregando ? "Atualizando..." : "Atualizar"}
+          </button>
         </div>
 
-        <button
-          className="avm-atualizar"
-          type="button"
-          onClick={carregarDados}
-          disabled={carregando}
-          aria-label="Atualizar avaliações"
-        >
-          ↻
-        </button>
+        <nav className="avaliacao-mobile-navegacao">
+          {onInicio && (
+            <button type="button" onClick={onInicio}>
+              <span aria-hidden="true">⌂</span>
+              Início
+            </button>
+          )}
+
+          {onSair && (
+            <button type="button" onClick={onSair}>
+              <span aria-hidden="true">↪</span>
+              Sair
+            </button>
+          )}
+        </nav>
       </header>
 
-      <nav className="avm-navegacao">
-        {onInicio && (
-          <button type="button" onClick={onInicio}>
-            ← Início
-          </button>
-        )}
-
-        {onSair && (
-          <button type="button" onClick={onSair}>
-            Sair
-          </button>
-        )}
-      </nav>
-
       {erro && (
-        <div className="avm-mensagem avm-erro" role="alert">
+        <div
+          className="avaliacao-mensagem avaliacao-erro"
+          role="alert"
+        >
           {erro}
         </div>
       )}
 
       {sucesso && (
-        <div className="avm-mensagem avm-sucesso" role="status">
+        <div
+          className="avaliacao-mensagem avaliacao-sucesso"
+          role="status"
+        >
           {sucesso}
         </div>
       )}
 
-      <section className="avm-resumo">
-        <article className="avm-resumo-card">
-          <span className="avm-resumo-icone">★</span>
-          <div>
-            <strong>{avaliacoes.length}</strong>
-            <span>Recebidas</span>
-          </div>
-        </article>
-
-        <article className="avm-resumo-card">
-          <span className="avm-resumo-icone">✎</span>
-          <div>
-            <strong>{atendimentosParaAvaliar.length}</strong>
-            <span>Pendentes</span>
-          </div>
-        </article>
-      </section>
-
-      <section className="avm-secao">
-        <div className="avm-titulo-secao">
+      <section className="avaliacao-secao">
+        <div className="avaliacao-secao-cabecalho">
           <div>
             <h2>Avaliações recebidas</h2>
-            <p>O que os estudantes dizem sobre sua ajuda.</p>
+            <p>Veja o retorno dos estudantes que você ajudou.</p>
           </div>
+
+          <span className="avaliacao-contador">
+            {avaliacoes.length}
+          </span>
         </div>
 
         {carregando ? (
-          <div className="avm-estado">
+          <div className="avaliacao-vazio">
             Carregando avaliações...
           </div>
         ) : avaliacoes.length === 0 ? (
-          <div className="avm-estado">
-            <span className="avm-estado-icone">☆</span>
-            <strong>Nenhuma avaliação ainda</strong>
-            <p>Quando alguém avaliar sua ajuda, ela aparecerá aqui.</p>
+          <div className="avaliacao-vazio">
+            Você ainda não recebeu avaliações.
           </div>
         ) : (
-          <div className="avm-lista">
+          <div className="avaliacao-lista">
             {avaliacoes.map((avaliacao) => {
               const notaSegura = Math.min(
                 5,
@@ -111,36 +230,32 @@ export default function AvaliacoesMobile({
               );
 
               return (
-                <article className="avm-card" key={avaliacao.id}>
-                  <div className="avm-card-topo">
-                    <div className="avm-avatar">
-                      {(avaliacao.avaliador?.nome || "E")
-                        .charAt(0)
-                        .toUpperCase()}
-                    </div>
+                <article
+                  className="avaliacao-card"
+                  key={avaliacao.id}
+                >
+                  <div className="avaliacao-card-topo">
+                    <strong>
+                      {avaliacao.avaliador?.nome || "Estudante"}
+                    </strong>
 
-                    <div className="avm-avaliador">
-                      <strong>
-                        {avaliacao.avaliador?.nome || "Estudante"}
-                      </strong>
-                      <small>
-                        {dataLegivel(avaliacao.dataAvaliacao)}
-                      </small>
-                    </div>
+                    <span
+                      className="avaliacao-estrelas"
+                      aria-label={`Nota ${notaSegura} de 5`}
+                    >
+                      {"★".repeat(notaSegura)}
+                      {"☆".repeat(5 - notaSegura)}
+                    </span>
                   </div>
 
-                  <div
-                    className="avm-estrelas"
-                    aria-label={`Nota ${notaSegura} de 5`}
-                  >
-                    {"★".repeat(notaSegura)}
-                    {"☆".repeat(5 - notaSegura)}
-                  </div>
-
-                  <p className="avm-comentario">
+                  <p>
                     {avaliacao.comentario ||
                       "Nenhum comentário informado."}
                   </p>
+
+                  <small>
+                    {dataLegivel(avaliacao.dataAvaliacao)}
+                  </small>
                 </article>
               );
             })}
@@ -148,45 +263,47 @@ export default function AvaliacoesMobile({
         )}
       </section>
 
-      <section className="avm-secao">
-        <div className="avm-titulo-secao">
+      <section className="avaliacao-secao">
+        <div className="avaliacao-secao-cabecalho">
           <div>
-            <h2>Avaliar atendimentos</h2>
-            <p>Compartilhe sua experiência com quem ajudou você.</p>
+            <h2>Atendimentos para avaliar</h2>
+            <p>
+              Você pode avaliar cada atendimento concluído uma única vez.
+            </p>
           </div>
+
+          <span className="avaliacao-contador">
+            {atendimentosParaAvaliar.length}
+          </span>
         </div>
 
         {carregando ? (
-          <div className="avm-estado">
+          <div className="avaliacao-vazio">
             Verificando atendimentos...
           </div>
         ) : atendimentosParaAvaliar.length === 0 ? (
-          <div className="avm-estado">
-            <span className="avm-estado-icone">✓</span>
-            <strong>Tudo em dia!</strong>
-            <p>Você não possui atendimentos pendentes de avaliação.</p>
+          <div className="avaliacao-vazio">
+            Você não possui atendimentos pendentes de avaliação.
           </div>
         ) : (
-          <div className="avm-lista">
+          <div className="avaliacao-lista">
             {atendimentosParaAvaliar.map((conexao) => (
-              <article className="avm-pendente" key={conexao.id}>
-                <span className="avm-identificador">
-                  ATENDIMENTO CONCLUÍDO
-                </span>
+              <article
+                className="avaliacao-card avaliacao-pendente-card"
+                key={conexao.id}
+              >
+                <div>
+                  <span className="avaliacao-identificador">
+                    ATENDIMENTO CONCLUÍDO
+                  </span>
 
-                <div className="avm-pendente-info">
-                  <div className="avm-avatar">
-                    {(conexao.usuarioAjudante?.nome || "E")
-                      .charAt(0)
-                      .toUpperCase()}
-                  </div>
+                  <strong className="avaliacao-nome-ajudante">
+                    {conexao.usuarioAjudante?.nome || "Estudante"}
+                  </strong>
 
-                  <div>
-                    <strong>
-                      {conexao.usuarioAjudante?.nome || "Estudante"}
-                    </strong>
-                    <p>Como foi sua experiência?</p>
-                  </div>
+                  <p>
+                    Compartilhe sua experiência com este atendimento.
+                  </p>
                 </div>
 
                 <button
@@ -194,7 +311,6 @@ export default function AvaliacoesMobile({
                   onClick={() => setConexaoSelecionada(conexao)}
                 >
                   Avaliar atendimento
-                  <span>→</span>
                 </button>
               </article>
             ))}
@@ -204,31 +320,31 @@ export default function AvaliacoesMobile({
 
       {conexaoSelecionada && (
         <div
-          className="avm-modal"
+          className="avaliacao-modal"
           role="presentation"
           onMouseDown={(e) => {
-            if (
-              e.target === e.currentTarget &&
-              !enviando
-            ) {
-              setConexaoSelecionada(null);
+            if (e.target === e.currentTarget && !enviando) {
+              fecharFormulario();
             }
           }}
         >
           <form
-            className="avm-formulario"
+            className="avaliacao-formulario"
             onSubmit={enviarAvaliacao}
           >
-            <div className="avm-modal-topo">
+            <div className="avaliacao-formulario-cabecalho">
               <div>
-                <span className="avm-etiqueta">CONECTA EDU</span>
+                <span className="avaliacao-etiqueta-modal">
+                  CONECTA EDU
+                </span>
+
                 <h2>Avaliar atendimento</h2>
               </div>
 
               <button
+                className="avaliacao-fechar"
                 type="button"
-                className="avm-fechar"
-                onClick={() => setConexaoSelecionada(null)}
+                onClick={fecharFormulario}
                 disabled={enviando}
                 aria-label="Fechar formulário"
               >
@@ -236,17 +352,17 @@ export default function AvaliacoesMobile({
               </button>
             </div>
 
-            <div className="avm-estudante-selecionado">
-              <span>Você está avaliando</span>
+            <p className="avaliacao-monitor">
+              Estudante:{" "}
               <strong>
                 {conexaoSelecionada.usuarioAjudante?.nome || "Estudante"}
               </strong>
-            </div>
+            </p>
 
-            <label htmlFor="avm-nota">Sua nota</label>
+            <label htmlFor="nota-avaliacao-mobile">Nota</label>
 
             <select
-              id="avm-nota"
+              id="nota-avaliacao-mobile"
               value={nota}
               onChange={(e) => setNota(e.target.value)}
               required
@@ -258,12 +374,12 @@ export default function AvaliacoesMobile({
               <option value="1">1 - Ruim</option>
             </select>
 
-            <label htmlFor="avm-comentario">
+            <label htmlFor="comentario-avaliacao-mobile">
               Comentário
             </label>
 
             <textarea
-              id="avm-comentario"
+              id="comentario-avaliacao-mobile"
               value={comentario}
               onChange={(e) => setComentario(e.target.value)}
               placeholder="Conte como foi sua experiência..."
@@ -271,15 +387,15 @@ export default function AvaliacoesMobile({
               maxLength={1000}
             />
 
-            <div className="avm-formulario-acoes">
+            <div className="avaliacao-formulario-acoes">
               <button type="submit" disabled={enviando}>
                 {enviando ? "Enviando..." : "Enviar avaliação"}
               </button>
 
               <button
+                className="avaliacao-botao-cancelar"
                 type="button"
-                className="avm-cancelar"
-                onClick={() => setConexaoSelecionada(null)}
+                onClick={fecharFormulario}
                 disabled={enviando}
               >
                 Cancelar
