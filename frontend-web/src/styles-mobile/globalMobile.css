@@ -1,0 +1,20 @@
+
+/* Exibição padrão: desktop */
+.desktop-view {
+  display: block;
+}
+
+.mobile-view {
+  display: none;
+}
+
+/* Exibição mobile */
+@media (max-width: 800px) {
+  .desktop-view {
+    display: none !important;
+  }
+
+  .mobile-view {
+    display: block;
+  }
+}

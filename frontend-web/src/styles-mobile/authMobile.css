@@ -1,0 +1,244 @@
+.auth-mobile {
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  box-sizing: border-box;
+  background: #f5f7fb;
+  color: #202938;
+  display: flex;
+  justify-content: center;
+  padding: 24px 20px;
+  font-family: inherit;
+}
+
+.auth-mobile *,
+.auth-mobile *::before,
+.auth-mobile *::after {
+  box-sizing: border-box;
+}
+
+.auth-mobile-container {
+  width: 100%;
+  max-width: 440px;
+  min-height: calc(100dvh - 48px);
+  display: flex;
+  flex-direction: column;
+}
+
+.auth-mobile-header {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.auth-mobile-voltar {
+  align-self: flex-start;
+  border: none;
+  background: transparent;
+  color: #526174;
+  font-size: 14px;
+  padding: 4px 0;
+  cursor: pointer;
+}
+
+.auth-mobile-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  font-weight: 750;
+  color: #173b70;
+}
+
+.auth-mobile-logo-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #2457a6;
+  color: white;
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.auth-mobile-content {
+  width: 100%;
+  margin: auto 0;
+  padding: 34px 0;
+}
+
+.auth-mobile-intro {
+  margin-bottom: 30px;
+}
+
+.auth-mobile-tag {
+  display: inline-block;
+  color: #2861ac;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  margin-bottom: 12px;
+}
+
+.auth-mobile-intro h1 {
+  color: #1b2b43;
+  font-size: 29px;
+  line-height: 1.2;
+  font-weight: 750;
+  margin: 0 0 12px;
+}
+
+.auth-mobile-intro p {
+  color: #68778b;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.auth-mobile-form {
+  display: flex;
+  flex-direction: column;
+  gap: 19px;
+}
+
+.auth-mobile-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.auth-mobile-field label {
+  color: #344256;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.auth-mobile-field input {
+  width: 100%;
+  height: 51px;
+  border: 1px solid #dce3ed;
+  border-radius: 11px;
+  outline: none;
+  background: #ffffff;
+  color: #202938;
+  padding: 0 14px;
+  font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.auth-mobile-field input::placeholder {
+  color: #a0aaba;
+}
+
+.auth-mobile-field input:focus {
+  border-color: #3974c5;
+  box-shadow: 0 0 0 3px rgba(57, 116, 197, 0.12);
+}
+
+.auth-mobile-password {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.auth-mobile-password input {
+  padding-right: 78px;
+}
+
+.auth-mobile-password button {
+  position: absolute;
+  right: 12px;
+  border: none;
+  background: transparent;
+  color: #2861ac;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.auth-mobile-message {
+  padding: 12px 14px;
+  border-radius: 9px;
+  background: #fff0f0;
+  border: 1px solid #f2cccc;
+  color: #a83232;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.auth-mobile-submit {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 5px;
+  border: none;
+  border-radius: 11px;
+  background: #2457a6;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.auth-mobile-submit:active {
+  transform: scale(0.99);
+}
+
+.auth-mobile-submit:hover {
+  background: #1c478b;
+}
+
+.auth-mobile-submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.auth-mobile-switch {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 25px;
+  color: #68778b;
+  font-size: 13px;
+  text-align: center;
+}
+
+.auth-mobile-switch button {
+  border: none;
+  background: transparent;
+  color: #2457a6;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.auth-mobile-switch button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.auth-mobile-footer {
+  padding: 15px 0 5px;
+  color: #9aa5b4;
+  font-size: 11px;
+  text-align: center;
+}
+
+@media (max-width: 360px) {
+  .auth-mobile {
+    padding: 18px 16px;
+  }
+
+  .auth-mobile-intro h1 {
+    font-size: 26px;
+  }
+
+  .auth-mobile-content {
+    padding: 25px 0;
+  }
+}

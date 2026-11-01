@@ -11,6 +11,10 @@ import Chat from "./pages/Chat.jsx";
 import Avaliacoes from "./pages/Avaliacoes.jsx";
 import Perfil from "./pages/Perfil.jsx";
 
+// Versões mobile
+import LoginMobile from "./pages-mobile/LoginMobile.jsx";
+import CadastroMobile from "./pages-mobile/CadastroMobile.jsx";
+
 import { apiUrl } from "./services/api.js";
 
 // Recupera o usuário salvo no navegador.
@@ -56,6 +60,27 @@ export default function App() {
   const [conexaoChatId, setConexaoChatId] = useState(null);
   const [disciplinaInicial, setDisciplinaInicial] = useState(null);
   const [origemEstudantes, setOrigemEstudantes] = useState("inicio");
+
+  // Detecta automaticamente a largura da tela.
+  const [mobile, setMobile] = useState(() =>
+    window.matchMedia("(max-width: 800px)").matches
+  );
+
+  useEffect(() => {
+    const consulta = window.matchMedia("(max-width: 800px)");
+
+    function verificarTamanho(event) {
+      setMobile(event.matches);
+    }
+
+    setMobile(consulta.matches);
+
+    consulta.addEventListener("change", verificarTamanho);
+
+    return () => {
+      consulta.removeEventListener("change", verificarTamanho);
+    };
+  }, []);
 
   // Mantém o usuário salvo enquanto estiver conectado.
   useEffect(() => {
@@ -166,7 +191,6 @@ export default function App() {
         return;
       }
 
-      // Salva o usuário no estado e no localStorage.
       setUsuario(dados);
 
       setDisciplinas([]);
@@ -247,7 +271,6 @@ export default function App() {
   }, [tela, usuario, buscarDisciplinas]);
 
   function sair() {
-    // Remove a sessão do navegador.
     localStorage.removeItem("conectaedu_usuario");
 
     setUsuario(null);
@@ -259,28 +282,34 @@ export default function App() {
     setTela("login");
   }
 
+  // LOGIN
   if (tela === "login") {
-    return (
-      <Login
-        onSubmit={enviarFormulario}
-        carregando={carregando}
-        mensagem={mensagem}
-        onAbrirCadastro={() => mudarTela("cadastro")}
-        onInicio={() => mudarTela("login")}
-      />
-    );
+    const propriedadesLogin = {
+      onSubmit: enviarFormulario,
+      carregando,
+      mensagem,
+      onAbrirCadastro: () => mudarTela("cadastro"),
+      onInicio: () => mudarTela("login")
+    };
+
+    return mobile
+      ? <LoginMobile {...propriedadesLogin} />
+      : <Login {...propriedadesLogin} />;
   }
 
+  // CADASTRO
   if (tela === "cadastro") {
-    return (
-      <Cadastro
-        onSubmit={enviarFormulario}
-        carregando={carregando}
-        mensagem={mensagem}
-        onAbrirLogin={() => mudarTela("login")}
-        onInicio={() => mudarTela("login")}
-      />
-    );
+    const propriedadesCadastro = {
+      onSubmit: enviarFormulario,
+      carregando,
+      mensagem,
+      onAbrirLogin: () => mudarTela("login"),
+      onInicio: () => mudarTela("login")
+    };
+
+    return mobile
+      ? <CadastroMobile {...propriedadesCadastro} />
+      : <Cadastro {...propriedadesCadastro} />;
   }
 
   if (!usuario) return null;

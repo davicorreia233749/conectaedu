@@ -1,0 +1,515 @@
+
+/* ========================================
+   AVALIAÇÕES MOBILE
+======================================== */
+
+.avaliacoes-mobile {
+  display: none;
+}
+
+@media (max-width: 800px) {
+  .avaliacoes-mobile {
+    display: block;
+    width: 100%;
+    min-height: 100vh;
+    padding: 24px 18px 40px;
+    background: #f5f8fc;
+    color: #17345e;
+    font-family: "Segoe UI", Arial, sans-serif;
+  }
+
+  /* CABEÇALHO */
+
+  .avm-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .avm-etiqueta {
+    color: #3478d4;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+  }
+
+  .avm-header h1 {
+    margin: 6px 0;
+    color: #17345e;
+    font-size: 27px;
+    font-weight: 750;
+  }
+
+  .avm-header p {
+    margin: 0;
+    color: #718096;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .avm-atualizar {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    border: 1px solid #dce6f2;
+    border-radius: 13px;
+    background: white;
+    color: #3478d4;
+    font-size: 25px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+  }
+
+  .avm-atualizar:active {
+    background: #eaf2ff;
+    transform: rotate(30deg);
+  }
+
+  .avm-atualizar:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* NAVEGAÇÃO */
+
+  .avm-navegacao {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+
+  .avm-navegacao button {
+    min-height: 35px;
+    padding: 8px 13px;
+    border: 0;
+    border-radius: 10px;
+    background: #e8f0fc;
+    color: #2866b5;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .avm-navegacao button:active {
+    background: #d9e7fa;
+  }
+
+  /* MENSAGENS */
+
+  .avm-mensagem {
+    padding: 13px;
+    margin-bottom: 16px;
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .avm-erro {
+    border: 1px solid #f5d0d0;
+    background: #fff0f0;
+    color: #a52e36;
+  }
+
+  .avm-sucesso {
+    border: 1px solid #c9ead8;
+    background: #eaf8f0;
+    color: #20764b;
+  }
+
+  /* RESUMO */
+
+  .avm-resumo {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 30px;
+  }
+
+  .avm-resumo-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 16px 13px;
+    border: 1px solid #e5edf7;
+    border-radius: 16px;
+    background: white;
+    box-shadow: 0 3px 12px rgba(29, 65, 110, 0.04);
+  }
+
+  .avm-resumo-icone {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background: #eaf2ff;
+    color: #3478d4;
+    font-size: 20px;
+  }
+
+  .avm-resumo-card div {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .avm-resumo-card strong {
+    color: #17345e;
+    font-size: 22px;
+    line-height: 1;
+  }
+
+  .avm-resumo-card div span {
+    color: #718096;
+    font-size: 11px;
+  }
+
+  /* SEÇÕES */
+
+  .avm-secao {
+    margin-bottom: 30px;
+  }
+
+  .avm-titulo-secao {
+    margin-bottom: 14px;
+  }
+
+  .avm-titulo-secao h2 {
+    margin: 0 0 5px;
+    color: #17345e;
+    font-size: 18px;
+    font-weight: 750;
+  }
+
+  .avm-titulo-secao p {
+    margin: 0;
+    color: #7b899c;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .avm-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* CARDS DE AVALIAÇÃO */
+
+  .avm-card,
+  .avm-pendente {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #e5edf7;
+    border-radius: 16px;
+    background: white;
+    box-shadow: 0 3px 12px rgba(29, 65, 110, 0.04);
+  }
+
+  .avm-card-topo,
+  .avm-pendente-info {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+
+  .avm-avatar {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #eaf2ff;
+    color: #3478d4;
+    font-size: 16px;
+    font-weight: 800;
+  }
+
+  .avm-avaliador {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .avm-avaliador strong,
+  .avm-pendente-info strong {
+    overflow-wrap: anywhere;
+    color: #243e60;
+    font-size: 13px;
+  }
+
+  .avm-avaliador small {
+    color: #8794a5;
+    font-size: 11px;
+  }
+
+  .avm-estrelas {
+    margin-top: 13px;
+    color: #f2ae32;
+    font-size: 19px;
+    letter-spacing: 2px;
+  }
+
+  .avm-comentario {
+    margin: 10px 0 0;
+    color: #586b82;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  /* ATENDIMENTOS PENDENTES */
+
+  .avm-identificador {
+    display: inline-block;
+    margin-bottom: 13px;
+    color: #3478d4;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+  }
+
+  .avm-pendente-info {
+    margin-bottom: 16px;
+  }
+
+  .avm-pendente-info p {
+    margin: 4px 0 0;
+    color: #8794a5;
+    font-size: 11px;
+  }
+
+  .avm-pendente > button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 43px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 11px;
+    background: #3478d4;
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .avm-pendente > button:active {
+    background: #2865b6;
+  }
+
+  .avm-pendente > button span {
+    font-size: 18px;
+  }
+
+  /* ESTADOS VAZIOS */
+
+  .avm-estado {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 28px 18px;
+    border: 1px dashed #d8e3f0;
+    border-radius: 16px;
+    background: white;
+    text-align: center;
+  }
+
+  .avm-estado-icone {
+    margin-bottom: 10px;
+    color: #3478d4;
+    font-size: 28px;
+  }
+
+  .avm-estado strong {
+    color: #34506f;
+    font-size: 13px;
+  }
+
+  .avm-estado p {
+    max-width: 250px;
+    margin: 6px 0 0;
+    color: #8794a5;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  /* MODAL */
+
+  .avm-modal {
+    position: fixed;
+    z-index: 1000;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 12px;
+    background: rgba(12, 31, 55, 0.55);
+  }
+
+  .avm-formulario {
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 23px 19px;
+    border-radius: 22px 22px 16px 16px;
+    background: white;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+    overscroll-behavior: contain;
+  }
+
+  .avm-modal-topo {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .avm-modal-topo h2 {
+    margin: 5px 0 0;
+    color: #17345e;
+    font-size: 20px;
+  }
+
+  .avm-fechar {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border: 0;
+    border-radius: 10px;
+    background: #f0f4f9;
+    color: #52677f;
+    font-size: 23px;
+    cursor: pointer;
+  }
+
+  .avm-fechar:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .avm-estudante-selecionado {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 20px;
+    padding: 13px;
+    border-radius: 12px;
+    background: #f2f6fc;
+  }
+
+  .avm-estudante-selecionado span {
+    color: #8290a2;
+    font-size: 11px;
+  }
+
+  .avm-estudante-selecionado strong {
+    color: #294a70;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+
+  .avm-formulario label {
+    display: block;
+    margin: 14px 0 7px;
+    color: #344d6b;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .avm-formulario select,
+  .avm-formulario textarea {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #dce5f0;
+    border-radius: 11px;
+    outline: none;
+    background: white;
+    color: #344d6b;
+    font: inherit;
+    font-size: 13px;
+  }
+
+  .avm-formulario select:focus,
+  .avm-formulario textarea:focus {
+    border-color: #3478d4;
+    box-shadow: 0 0 0 3px rgba(52, 120, 212, 0.1);
+  }
+
+  .avm-formulario textarea {
+    min-height: 100px;
+    resize: vertical;
+  }
+
+  .avm-formulario-acoes {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-top: 20px;
+  }
+
+  .avm-formulario-acoes button {
+    min-height: 45px;
+    border: 0;
+    border-radius: 11px;
+    background: #3478d4;
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .avm-formulario-acoes button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .avm-formulario-acoes .avm-cancelar {
+    background: #edf2f8;
+    color: #52677f;
+  }
+}
+
+/* TELAS MUITO ESTREITAS */
+
+@media (max-width: 360px) {
+  .avaliacoes-mobile {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+
+  .avm-resumo {
+    gap: 8px;
+  }
+
+  .avm-resumo-card {
+    gap: 8px;
+    padding: 13px 9px;
+  }
+
+  .avm-resumo-icone {
+    width: 33px;
+    height: 33px;
+  }
+
+  .avm-formulario {
+    padding: 19px 15px;
+  }
+}
