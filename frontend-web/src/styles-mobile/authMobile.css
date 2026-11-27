@@ -168,6 +168,12 @@
   line-height: 1.5;
 }
 
+.auth-mobile-message-sucesso {
+  background: #eaf8ef;
+  border: 1px solid #b8e5c5;
+  color: #207a3b;
+}
+
 .auth-mobile-submit {
   width: 100%;
   min-height: 52px;

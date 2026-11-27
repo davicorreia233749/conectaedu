@@ -142,11 +142,13 @@ export default function AuthMobile({
 
             {mensagem && (
               <div
-                className="auth-mobile-message"
-                role="alert"
-              >
-                {mensagem}
-              </div>
+              className={`auth-mobile-message ${
+              mensagem.includes("Conta criada com sucesso") ? "auth-mobile-message-sucesso" : ""
+            }`}
+            role="alert"
+            >
+            {mensagem}
+            </div>
             )}
 
             <button
