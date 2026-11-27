@@ -446,18 +446,20 @@ function CadastroDisciplinaMobile({
                         Editar
                       </button>
 
-                      {!precisaAjuda && (
-                        <button
-                          className="disc-mobile-botao disc-mobile-botao-secundario"
-                          type="button"
-                          onClick={() => alterarAtendimento(item)}
-                          disabled={salvando}
-                        >
-                          {atendimentoAtivo
-                            ? "Desativar atendimento"
-                            : "Reativar atendimento"}
-                        </button>
-                      )}
+                          {item.tipo === "OFERECE_AJUDA" && (
+                          <button
+                            className="disc-mobile-botao disc-mobile-botao-secundario"
+                            type="button"
+                            onClick={() => alterarAtendimento(item)}
+                            disabled={salvando}
+                          >
+                            {salvando
+                              ? "Atualizando..."
+                              : atendimentoAtivo
+                                ? "Pausar atendimento"
+                                : "Reativar atendimento"}
+                          </button>
+                        )}
 
                       <button
                         className="disc-mobile-botao disc-mobile-botao-remover"

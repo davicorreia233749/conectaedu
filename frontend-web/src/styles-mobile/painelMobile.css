@@ -155,12 +155,13 @@
 }
 
 .painel-mobile-notificacoes {
-  position: absolute;
-  top: calc(100% + 12px);
-  right: -65px;
-  z-index: 30;
-  width: min(340px, calc(100vw - 32px));
-  max-height: min(70vh, 560px);
+  position: fixed;
+  top: 150px;
+  right: 16px;
+  left: 16px;
+  z-index: 9999;
+  width: auto;
+  max-height: calc(100dvh - 180px);
   display: flex;
   flex-direction: column;
   overflow: hidden;

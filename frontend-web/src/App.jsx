@@ -144,11 +144,17 @@ export default function App() {
     const senha = formulario.get("senha")?.toString();
     const confirmarSenha = formulario.get("confirmarSenha")?.toString();
 
+    if (cadastro && senha.length < 8) {
+  setMensagem("A senha deve possuir pelo menos 8 caracteres.");
+  setCarregando(false);
+  return;
+}
+
     if (cadastro && senha !== confirmarSenha) {
-      setMensagem("As senhas não coincidem.");
-      setCarregando(false);
-      return;
-    }
+  setMensagem("As senhas não coincidem.");
+  setCarregando(false);
+  return;
+}
 
     try {
       const resposta = await fetch(

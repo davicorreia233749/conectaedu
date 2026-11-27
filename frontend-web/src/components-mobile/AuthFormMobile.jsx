@@ -119,6 +119,7 @@ export default function AuthMobile({
                     name="confirmarSenha"
                     placeholder="Digite novamente sua senha"
                     autoComplete="new-password"
+                    minLength={cadastro ? 8 : undefined}
                     required
                   />
 
