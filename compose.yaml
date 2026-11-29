@@ -1,5 +1,4 @@
-﻿
-name: conectaedu
+﻿name: conectaedu
 
 services:
   db:
@@ -23,9 +22,7 @@ services:
       start_period: 30s
 
   backend:
-    build:
-      context: .
-      dockerfile: backend/Dockerfile
+    image: davicorreia/conectaedu-backend:latest
     restart: unless-stopped
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/${DB_NAME}
@@ -38,14 +35,10 @@ services:
         condition: service_healthy
 
   frontend-web:
-    build:
-      context: ./frontend-web
+    image: davicorreia/conectaedu-frontend:latest
     restart: unless-stopped
     ports:
       - "5173:5173"
-    volumes:
-      - ./frontend-web:/app
-      - /app/node_modules
     depends_on:
       - backend
 
